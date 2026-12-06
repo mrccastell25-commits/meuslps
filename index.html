@@ -1089,7 +1089,6 @@
       <button class="mi" id="msPower" type="button" role="menuitem">Desligar o aparelho</button>
       <button class="mi" id="msFull" type="button" role="menuitem">Tela cheia</button>
       <button class="mi" id="msSound" type="button" role="menuitem">Som de cliques e folhear: ligado</button>
-      <button class="mi" id="msVid" type="button" role="menuitem">Vídeo do disco: original</button>
       <button class="mi danger" id="msStop" type="button" role="menuitem">Parar e guardar na gaveta</button>
       <button class="mi danger" id="msExit" type="button" role="menuitem">Encerrar e sair</button>
       <button class="mi cancel" id="msCancel" type="button">Fechar</button>
@@ -3483,7 +3482,7 @@
   });
 
   /* =====================================================================
-     CELULAR · VÍDEOS NO LUGAR DA VISÃO DO DISCO (dois estilos, escolhidos no menu ☰: original ou retrô)
+     CELULAR · VÍDEOS NO LUGAR DA VISÃO DO DISCO (dois estilos, sorteados a cada partida: original ou retrô)
        parado/pausado ........ foto do botão START·STOP
        começou a tocar ....... vídeo do dedo apertando o botão (1x) e, ao terminar, loop da agulha (visão frontal)
        já tocando ao abrir ... vai direto para o loop
@@ -3497,7 +3496,7 @@
        fim do vídeo .. a música é liberada (e o loop da agulha assume) */
   var MV_ALT_VID = 12000, MV_ALT_SCN = 10000;   // tocando: ms no vídeo em loop / ms no disco padrão girando (alternam com fade)
   var MV_CRK_AT = 2.1, MV_PRESS_LEN = 3.08, MV_PRESS_CAP = 1500, MV_CRK_TAIL = 8000, MV_WAIT = 15000;
-  /* ESTILOS DO VÍDEO (menu ☰ → "Vídeo do disco"):
+  /* ESTILOS DO VÍDEO (sorteio 50/50 a cada partida nova):
        orig  = botão START·STOP + dedo apertando + loop da agulha (alterna com o disco padrão girando)
        retro = toca-discos antigo: o braço desce e a agulha pousa no disco; depois o disco gira em loop (sem alternar)
      crk = segundo do vídeo em que a agulha encosta no disco -> entra o chiado (no retrô: o ataque do ruído coincide com o toque, ~1,26 s)
@@ -3505,7 +3504,7 @@
      len = duração do vídeo de partida */
   var MV_STY = {orig: {crk: MV_CRK_AT, rel: 0, len: MV_PRESS_LEN}, retro: {crk: 1.26, rel: 2.4, len: 8}};
   function mvCfg(){ return MV_STY[mv.style] || MV_STY.orig; }
-  try{ if(localStorage.getItem('gaveta:mvstyle') === 'retro') mv.style = 'retro'; }catch(e){}
+  mv.style = Math.random() < 0.5 ? 'retro' : 'orig';     // sorteado a cada partida nova (ver mvPick)
   mv.on = true;      // o vídeo no celular agora é sempre ligado (a opção saiu do menu)
   function mvBlobUrl(id){
     var el = $(id); if(!el) return '';
@@ -3533,16 +3532,11 @@
       playClick('ui'); minimizeDetail();
     });
   }
-  function mvSetStyle(st){
-    st = st === 'retro' ? 'retro' : 'orig';
+  function mvPick(){                // sorteia o estilo (original ou retrô) antes de cada partida nova; troca de faixa e volta à tela não sorteiam
+    var st = Math.random() < 0.5 ? 'retro' : 'orig';
     if(st === mv.style) return;
-    mv.style = st; try{ localStorage.setItem('gaveta:mvstyle', st); }catch(e){}
-    if(!mv.built) return;                                   // ainda não foi usado: carrega o estilo certo na primeira vez
-    if(mv.gate) mvGateRelease(true);                        // partida retida: solta a música agora
-    var m = mv.mode; mv.altAt = 0;
-    if(mv.alt === 'scn') mvAltTo('vid');
+    mv.style = st; mv.altAt = 0; if(mv.alt === 'scn') mvAltTo('vid');
     mvLoadSrc();
-    mvSet(mv.shown && m !== 'idle' ? 'loop' : 'idle');
   }
   function mvPlay(v, onFail){ try{ var p = v.play(); if(p && p.catch) p.catch(function(){ if(onFail) onFail(); }); }catch(e){ if(onFail) onFail(); } }
   function mvSet(m){
@@ -3633,6 +3627,7 @@
     if(mv.gate){ mv.gate.fn = fn; mv.gate.ok = ok; return true; }      // trocou de faixa durante a abertura: só muda o alvo
     if(!mvIntroOk(viewNow) || (mv.shown && mv.pl)) return false;       // já está no loop (troca de faixa): sem abertura
     mvBuild(); if(!mv.vb || !mv.vb.src) return false;                  // sem o vídeo: não segura a música
+    mvPick();
     try{ if(player && playerReady && ytPlay) player.pauseVideo(); }catch(e){}   // outro disco/fita tocando: para enquanto a mão aperta o botão
     var g = {fn: fn, ok: ok, t0: performance.now(), pressAt: 0, crk: false};
     mv.gate = g; mv.pl = true; mv.npAt = 0; mv.crkUntil = 0;
@@ -3794,7 +3789,6 @@
     var fsOn = nativeFs() || winFsNow(), fsApi = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
     $('msFull').hidden = !fsApi || (!fsOn && window.navigator.standalone === true); $('msFull').textContent = fsOn ? 'Sair da tela cheia' : 'Tela cheia';
     $('msSound').textContent = 'Som de cliques e folhear: ' + (soundOn ? 'ligado' : 'desligado');
-    $('msVid').hidden = !!reduceMotion; $('msVid').textContent = 'Vídeo do disco: ' + (mv.style === 'retro' ? 'retrô (toca-discos)' : 'original (botão)') + ' — trocar';
     $('mSheet').hidden = false;
   }
   function mSheetClose(){ $('mSheet').hidden = true; }
@@ -3806,7 +3800,6 @@
   mItem('msPower', function(){ setPower(!powered); });
   mItem('msFull', function(){ toggleFullscreen(); });
   mItem('msSound', function(){ $('sound').click(); });
-  mItem('msVid', function(){ mvSetStyle(mv.style === 'retro' ? 'orig' : 'retro'); note('Vídeo do disco: ' + (mv.style === 'retro' ? 'retrô (toca-discos).' : 'original.')); });
   mItem('msExit', function(){ exitApp(); });
   mItem('msStop', function(){ closeDetail(); });
   $('msCancel').addEventListener('click', mSheetClose);
