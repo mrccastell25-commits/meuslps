@@ -5358,8 +5358,10 @@
     crud.row = nx ? nx.rows[0] : null; cdTouch(crud.d); cdAll();
   }
   function cdAlbumMove(g, dir){
-    var w = cdWork(crud.d), gs = cdGroups(crud.d), i = gs.indexOf(g), j = i + dir;
-    if(j < 0 || j >= gs.length) return;
+    var w = cdWork(crud.d), gs = cdGroups(crud.d), i = -1, j;
+    gs.forEach(function(x, n){ if(x.key === g.key) i = n; });   // cdGroups() recria os objetos a cada chamada: compara pela chave do disco
+    j = i + dir;
+    if(i < 0 || j < 0 || j >= gs.length) return;
     var t = gs[i]; gs[i] = gs[j]; gs[j] = t;
     var rows = []; gs.forEach(function(x){ rows = rows.concat(x.rows); });
     w.rows = rows.concat(w.rows.filter(function(r){ return r.junk; }));
