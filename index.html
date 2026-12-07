@@ -963,6 +963,7 @@
         <i class="mvp" id="mVp"></i>
         <video class="mvv" id="mVbtn" muted playsinline preload="auto" disablepictureinpicture tabindex="-1"></video>
         <video class="mvv" id="mVloop" muted loop playsinline preload="auto" disablepictureinpicture tabindex="-1"></video>
+        <canvas class="mvv" id="mVcan" width="800" height="400"></canvas>
       </div>
       <div class="scene nodisc" id="scene">
         <div class="hplat"></div>
@@ -3523,7 +3524,7 @@
   }
   function mvBuild(){
     if(mv.built) return; mv.built = true;
-    mv.vb = $('mVbtn'); mv.vl = $('mVloop');
+    mv.vb = $('mVbtn'); mv.vl = $('mVloop'); mv.can = $('mVcan'); try{ mv.cx = mv.can.getContext('2d'); }catch(e){}
     try{ [mv.vb, mv.vl].forEach(function(v){ v.muted = true; v.defaultMuted = true; }); }catch(e){}
     mvLoadSrc();
     mv.vb.addEventListener('ended', function(){ if(mv.gate) mvGateRelease(); else if(mv.pl && mv.mode === 'press') mvSet('loop'); });
@@ -3539,6 +3540,56 @@
     mvLoadSrc();
   }
   function mvPlay(v, onFail){ try{ var p = v.play(); if(p && p.catch) p.catch(function(){ if(onFail) onFail(); }); }catch(e){ if(onFail) onFail(); } }
+  /* LOOP DO RETRÔ EM CANVAS: o atributo loop do <video> trava 1-2 quadros (ou mais, no celular) a cada volta do clipe curto.
+     Então os 42 quadros do loop (1 volta exata do disco) são extraídos uma vez e desenhados com relógio próprio: sem parada, sem emenda.
+     Se a extração falhar, o vídeo em loop nativo continua valendo. */
+  var MV_FPS = 24;
+  function mvCanHide(){
+    mv.canOn = false; if(mv.raf){ cancelAnimationFrame(mv.raf); mv.raf = 0; }
+    if(mv.can) mv.can.classList.remove('vis');
+  }
+  function mvCanFrame(){
+    mv.raf = 0; if(!mv.canOn || !mv.fr) return;
+    var n = mv.fr.length, i = Math.max(0, Math.floor((performance.now() - mv.cp0) / (1000 / MV_FPS))) % n;
+    if(i !== mv.ci){ mv.ci = i; try{ mv.cx.drawImage(mv.fr[i], 0, 0, mv.can.width, mv.can.height); }catch(e){} }
+    mv.raf = requestAnimationFrame(mvCanFrame);
+  }
+  function mvCanShow(phaseMs){
+    if(!mv.fr || !mv.cx) return false;
+    mv.cp0 = performance.now() - phaseMs; mv.ci = -1; mv.canOn = true;
+    mvCanFrame();                                  // já desenha o quadro certo antes de aparecer
+    mv.can.classList.add('vis'); return true;
+  }
+  function mvCanSwap(){                           // quadros prontos com o loop nativo já rodando: troca sem pular de fase
+    if(mv.mode !== 'loop' || mv.style !== 'retro' || !mv.shown || mv.canOn) return;
+    var l = mv.vl, ph = (l.currentTime || 0) * 1000;
+    if(mvCanShow(ph)){ l.classList.remove('vis'); setTimeout(function(){ if(mv.canOn) l.pause(); }, 380); }
+  }
+  function mvCapStart(){
+    if(mv.fr || mv.capBusy || mv.style !== 'retro' || !mvBlobs.retro) return;
+    mv.capBusy = true;
+    var cv = document.createElement('video'), out = [];
+    cv.muted = true; cv.playsInline = true; cv.preload = 'auto';
+    function end(ok){
+      mv.capBusy = false; try{ cv.removeAttribute('src'); cv.load(); }catch(e){}
+      if(ok){ mv.fr = out; mvCanSwap(); }
+    }
+    function next(i, n){
+      if(mv.style !== 'retro') return end(false);
+      if(i >= n) return end(true);
+      var done = false, to = setTimeout(function(){ if(!done){ done = true; end(false); } }, 4000);
+      function h(){
+        cv.removeEventListener('seeked', h); if(done) return; done = true; clearTimeout(to);
+        try{ var c = document.createElement('canvas'); c.width = cv.videoWidth || 800; c.height = cv.videoHeight || 400; c.getContext('2d').drawImage(cv, 0, 0); out.push(c); }catch(e){ return end(false); }
+        setTimeout(function(){ next(i + 1, n); }, 0);
+      }
+      cv.addEventListener('seeked', h);
+      try{ cv.currentTime = (i + 0.5) / MV_FPS; }catch(e){ done = true; clearTimeout(to); end(false); }
+    }
+    cv.addEventListener('loadeddata', function(){ var n = Math.round(cv.duration * MV_FPS); if(n > 2 && n < 200) next(0, n); else end(false); }, {once: true});
+    cv.addEventListener('error', function(){ end(false); }, {once: true});
+    cv.src = mvBlobs.retro.l;
+  }
   function mvSet(m){
     mv.mode = m; var b = mv.vb, l = mv.vl; if(!b || !l) return;
     if(m === 'press'){
@@ -3546,12 +3597,14 @@
       if(mv.alt === 'scn') mvAltTo('vid');
       var g0 = mv.gate; if(g0) mvGateArm(g0);
       mvPlay(b, g0 ? function(){ if(mv.gate === g0) mvGateRelease(); } : null);       // não conseguiu tocar o vídeo: não segura a música
-      b.classList.add('vis'); l.classList.remove('vis'); l.pause();
+      b.classList.add('vis'); l.classList.remove('vis'); l.pause(); mvCanHide();
+      if(mv.style === 'retro') setTimeout(mvCapStart, 1200);          // extrai os quadros do loop durante o intro
     } else if(m === 'loop'){
-      try{ l.currentTime = 0; }catch(e){} mvPlay(l); l.classList.add('vis');
+      if(mv.style === 'retro' && mv.fr && mvCanShow(0)){ l.pause(); l.classList.remove('vis'); }     // retrô: loop em canvas (sem a parada do loop nativo)
+      else { mvCanHide(); try{ l.currentTime = 0; }catch(e){} mvPlay(l); l.classList.add('vis'); if(mv.style === 'retro') mvCapStart(); }
       setTimeout(function(){ if(mv.mode === 'loop'){ b.pause(); b.classList.remove('vis'); } }, 380);   // espera o dissolve terminar
     } else {
-      b.pause(); l.pause(); b.classList.remove('vis'); l.classList.remove('vis');
+      b.pause(); l.pause(); b.classList.remove('vis'); l.classList.remove('vis'); mvCanHide();
       try{ b.currentTime = 0; l.currentTime = 0; }catch(e){}
     }
   }
