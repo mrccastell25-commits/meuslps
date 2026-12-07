@@ -623,6 +623,7 @@
     .mvid .mvp,.mvid .mvv{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;background-size:cover;background-position:center}
     .mvid .mvv{opacity:0;transition:opacity .3s ease;pointer-events:none}
     .mvid .mvv.vis{opacity:1}
+    .mvid .mvv.cut{transition:none}
   }
 
   /* ===== módulo EQUALIZADOR: cobre os VUs/válvulas quando um knob de EQ é girado; volta sozinho após alguns segundos ===== */
@@ -3554,8 +3555,9 @@
     if(i !== mv.ci){ mv.ci = i; try{ mv.cx.drawImage(mv.fr[i], 0, 0, mv.can.width, mv.can.height); }catch(e){} }
     mv.raf = requestAnimationFrame(mvCanFrame);
   }
-  function mvCanShow(phaseMs){
+  function mvCanShow(phaseMs, cut){
     if(!mv.fr || !mv.cx) return false;
+    mv.can.classList.toggle('cut', !!cut);          // cut = sem dissolve (emenda exata com o fim do intro)
     mv.cp0 = performance.now() - phaseMs; mv.ci = -1; mv.canOn = true;
     mvCanFrame();                                  // já desenha o quadro certo antes de aparecer
     mv.can.classList.add('vis'); return true;
@@ -3570,8 +3572,9 @@
     mv.capBusy = true;
     var cv = document.createElement('video'), out = [];
     cv.muted = true; cv.playsInline = true; cv.preload = 'auto';
+    cv.setAttribute('playsinline', ''); cv.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none'; document.body.appendChild(cv);
     function end(ok){
-      mv.capBusy = false; try{ cv.removeAttribute('src'); cv.load(); }catch(e){}
+      mv.capBusy = false; try{ cv.removeAttribute('src'); cv.load(); cv.remove(); }catch(e){}
       if(ok){ mv.fr = out; mvCanSwap(); }
     }
     function next(i, n){
@@ -3590,6 +3593,21 @@
     cv.addEventListener('error', function(){ end(false); }, {once: true});
     cv.src = mvBlobs.retro.l;
   }
+  function mvArmCut(b){
+    if(!b.requestVideoFrameCallback) return;                     // sem rVFC: vale o evento "ended" (emenda menos precisa)
+    var tok = mv.cutTok = {};
+    function cb(now, md){
+      if(mv.cutTok !== tok || mv.mode !== 'press') return;
+      if(md.mediaTime >= (b.duration || 8) - 1.5 / MV_FPS){      // último quadro do intro está na tela
+        if(!mv.fr) return;                                       // quadros ainda não prontos: segue o fluxo normal
+        var wait = Math.max(0, (md.expectedDisplayTime || performance.now()) + 1000 / MV_FPS - performance.now());
+        setTimeout(function(){ if(mv.cutTok === tok && mv.mode === 'press'){ mv.cutTok = null; mvSet('loop'); } }, wait);
+        return;
+      }
+      b.requestVideoFrameCallback(cb);
+    }
+    b.requestVideoFrameCallback(cb);
+  }
   function mvSet(m){
     mv.mode = m; var b = mv.vb, l = mv.vl; if(!b || !l) return;
     if(m === 'press'){
@@ -3598,9 +3616,9 @@
       var g0 = mv.gate; if(g0) mvGateArm(g0);
       mvPlay(b, g0 ? function(){ if(mv.gate === g0) mvGateRelease(); } : null);       // não conseguiu tocar o vídeo: não segura a música
       b.classList.add('vis'); l.classList.remove('vis'); l.pause(); mvCanHide();
-      if(mv.style === 'retro') setTimeout(mvCapStart, 1200);          // extrai os quadros do loop durante o intro
+      if(mv.style === 'retro'){ setTimeout(mvCapStart, 600); mvArmCut(b); }          // extrai os quadros do loop durante o intro e arma a emenda exata
     } else if(m === 'loop'){
-      if(mv.style === 'retro' && mv.fr && mvCanShow(0)){ l.pause(); l.classList.remove('vis'); }     // retrô: loop em canvas (sem a parada do loop nativo)
+      if(mv.style === 'retro' && mv.fr && mvCanShow(0, true)){ l.pause(); l.classList.remove('vis'); }     // retrô: loop em canvas (sem a parada do loop nativo)
       else { mvCanHide(); try{ l.currentTime = 0; }catch(e){} mvPlay(l); l.classList.add('vis'); if(mv.style === 'retro') mvCapStart(); }
       setTimeout(function(){ if(mv.mode === 'loop'){ b.pause(); b.classList.remove('vis'); } }, 380);   // espera o dissolve terminar
     } else {
