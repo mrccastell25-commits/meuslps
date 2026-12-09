@@ -520,22 +520,15 @@
   .mfix .mbtnrow{margin:4px 0 4px}
   .mbtn2.fast{border-color:#58c995;color:#dcffee;background:linear-gradient(#25664b,#14402f 55%,#0e2f22);box-shadow:0 3px 0 #06180f,inset 0 1px 0 rgba(190,255,225,.28)}
   /* tela Tape Deck do celular: botões redondos do transporte na lateral da fita e chave de filtro sobre a madeira */
-  .mtrk,.mtogm{display:none!important}
+  .mtogm{display:none!important}
   .tgw{position:absolute;inset:0;transform:scale(.76)}
+  .hwoodL{box-shadow:inset -7px 0 9px rgba(0,0,0,.6),inset 4px 0 6px rgba(0,0,0,.4);border-right:1px solid rgba(0,0,0,.75)}
+  .hhot.mside{box-shadow:0 3px 5px rgba(0,0,0,.75),0 0 0 1px rgba(25,12,4,.85)}
+  .hhot.mside:active{filter:brightness(.8);transform:scale(.95)}
+  .hhot.mside.on{filter:brightness(1.3) saturate(1.2);box-shadow:0 0 12px 4px rgba(255,200,120,.65),0 3px 5px rgba(0,0,0,.75)}
   @media (max-aspect-ratio:5/4){
-    body.mtape .mtrk{display:flex!important}
     body.mtape .mtogm{display:block!important}
   }
-  .mtrk{position:absolute;left:0;top:0;bottom:0;width:46px;z-index:30;flex-direction:column;align-items:center;justify-content:space-evenly;
-    background:linear-gradient(90deg,#0d0b09,#1c1815);border-right:1px solid rgba(184,146,79,.38);box-shadow:4px 0 10px rgba(0,0,0,.5)}
-  .mrb{width:34px;height:34px;flex:none;display:grid;place-items:center;padding:0;border-radius:50%;border:1.5px solid #2e1f0c;color:#2a1a07;cursor:pointer;-webkit-tap-highlight-color:transparent;
-    background:radial-gradient(circle at 36% 30%,#fff2c6 0,#e6c070 24%,#b88a3c 58%,#6b4818 100%);
-    box-shadow:0 2px 4px rgba(0,0,0,.75),inset 0 1px 1px rgba(255,255,255,.55),inset 0 -2px 3px rgba(60,35,5,.55)}
-  .mrb.pp{width:38px;height:38px}
-  .mrb .ic svg{width:16px;height:16px;display:block}
-  .mrb.pp .ic svg{width:19px;height:19px}
-  .mrb:active{transform:scale(.94);box-shadow:0 0 2px rgba(0,0,0,.8),inset 0 2px 4px rgba(60,35,5,.7)}
-  .mrb.on{box-shadow:0 0 13px 4px rgba(255,225,170,.7),0 2px 4px rgba(0,0,0,.75),inset 0 1px 1px rgba(255,255,255,.55)}
   .mrecrow{display:flex;align-items:center;gap:10px;margin:6px 2px;font:400 12px 'Special Elite',ui-monospace,monospace;color:#c9a05a}
   .mrecrow label{white-space:nowrap}
   .mrecrow output{min-width:2.2em;text-align:right;color:#f1dcae}
@@ -984,12 +977,6 @@
         <video class="mvv" id="mVbtn" muted playsinline preload="auto" disablepictureinpicture tabindex="-1"></video>
         <video class="mvv" id="mVloop" muted loop playsinline preload="auto" disablepictureinpicture tabindex="-1"></video>
       </div>
-      <div class="mtrk" id="mTransp" role="group" aria-label="Transporte da fita">
-        <button class="mrb" id="mtPrev" type="button" aria-label="Faixa anterior" title="Faixa anterior"><span class="ic"></span></button>
-        <button class="mrb pp" id="mtPP" type="button" aria-label="Tocar ou pausar" title="Tocar ou pausar"><span class="ic"></span></button>
-        <button class="mrb" id="mtNext" type="button" aria-label="Próxima faixa" title="Próxima faixa"><span class="ic"></span></button>
-        <button class="mrb" id="mtStp" type="button" aria-label="Parar" title="Parar"><span class="ic"></span></button>
-      </div>
       <div class="scene nodisc" id="scene">
         <div class="hplat"></div>
         <div class="hstrobe"></div>
@@ -1082,7 +1069,6 @@
       </div>
       </div>
       <div class="mrecrow"><label for="mtLvl">Nível de gravação</label><input class="mrange" id="mtLvl" type="range" min="0" max="100" value="50"><output id="mtLvlOut">50</output></div>
-      <p class="mhelp">Para gravar: toque um disco, vá à tela Tape Deck e aperte REC. A fita grava a faixa que estiver tocando e continua nas seguintes. Cada faixa guarda o nível de gravação do momento e toca nesse volume depois.</p>
       <h3 class="mh">MINHA FITA</h3>
       <ul class="mlist" id="mTapeList"></ul>
     </section>
@@ -1907,10 +1893,34 @@
     vMute.setAttribute('aria-label', muted ? 'Ativar o som' : 'Silenciar');
     hifiVolume();
   }
-  function tapeGain(){              // nível gravado do trecho que está tocando na fita (50 = normal)
-    if(mode !== 'tape' || rec.on) return 1;
-    var g = tape.segs[tapeIdx];
-    return Math.pow((g && typeof g.lvl === 'number' ? g.lvl : 50) / 50, 1.3);
+  /* curva do nível de gravação: cada mexida no botão durante a gravação vira um ponto [t no trecho, nível]; na reprodução o nível é interpolado */
+  function levelPush(g, t, v){
+    var a = g.lv || (g.lv = [[0, typeof g.lvl === 'number' ? g.lvl : 50]]); t = Math.round(t * 10) / 10;
+    var l = a[a.length - 1];
+    if(l[1] !== v){
+      if(t - l[0] > 0.3) a.push([t - 0.1, l[1]]);        // segura o nível antigo até o instante da mexida (sem rampa falsa)
+      if(a[a.length - 1][0] >= t - 0.05) a[a.length - 1] = [Math.max(a[a.length - 1][0], t), v]; else a.push([t, v]);
+    }
+    if(a.length > 500){ var o = []; for(var i = 0; i < a.length; i++) if(i % 2 === 0 || i === a.length - 1) o.push(a[i]); g.lv = o; }
+    g.lvl = v;
+  }
+  function segLevel(g, rel){
+    var a = g.lv;
+    if(!a || !a.length) return typeof g.lvl === 'number' ? g.lvl : 50;
+    if(rel <= a[0][0]) return a[0][1];
+    for(var i = 1; i < a.length; i++){
+      if(rel <= a[i][0]){ var p = a[i - 1], q = a[i]; return p[1] + (q[1] - p[1]) * (rel - p[0]) / Math.max(0.001, q[0] - p[0]); }
+    }
+    return a[a.length - 1][1];
+  }
+  function tapeLevel(){             // nível gravado no ponto da fita que está tocando (null fora da reprodução da fita)
+    if(mode !== 'tape' || rec.on) return null;
+    var g = tape.segs[tapeIdx]; if(!g) return null;
+    return segLevel(g, tape.pos - segOffset(tapeIdx));
+  }
+  function tapeGain(){              // 50 = volume normal; abaixo grava mais baixo, acima mais forte
+    var l = tapeLevel();
+    return l == null ? 1 : Math.pow(l / 50, 1.3);
   }
   var lastTg = 1;
   function applyVolume(){
@@ -2210,7 +2220,7 @@
   }
   function recNewSeg(a, t, cur){
     closeSeg();
-    var g = {vid: t.id, title: t.title, artist: a.artist || '', album: a.title, start: cur, dur: 0, lvl: recLevel};   // lvl = nível de gravação no momento (vale na reprodução)
+    var g = {vid: t.id, title: t.title, artist: a.artist || '', album: a.title, start: cur, dur: 0, lvl: recLevel, lv: [[0, recLevel]]};   // lv = curva do nível de gravação no tempo [[segundos no trecho, nível]]: toca igual depois
     tape.segs.push(g); rec.seg = g; tapeSave();
   }
   function recStart(){
@@ -2606,7 +2616,9 @@
 
   /* ----- relógio do deck (100 ms): gravação, fita, avanço/retrocesso ----- */
   function deckTick(){
-    var tg = tapeGain(); if(tg !== lastTg){ lastTg = tg; applyVolume(); }       // trecho ou fonte mudou: ajusta o volume ao nível gravado
+    var tl = tapeLevel();
+    if(tl != null && deck === 'play' && ytPlay){ var rl = clamp(Math.round(tl), 0, 100); if(rl !== recLevel){ recLevel = rl; hifiRecLevel(); } }   // o botão de nível acompanha o que foi gravado
+    var tg = Math.round(tapeGain() * 100) / 100; if(tg !== lastTg){ lastTg = tg; applyVolume(); }       // volume segue a curva gravada
     if(ytPlay) lastYtAt = performance.now();
     if(mode === 'radio' && radio.state === 'playing') lastRadAt = performance.now();
     var now = performance.now(), dt = Math.min(0.5, (now - lastTick)/1000 || 0.1); lastTick = now;
@@ -3027,7 +3039,7 @@
     try{ localStorage.setItem('gaveta:vol', String(volume)); }catch(e){}
     applyVolume();
   }
-  function setRecLevel(v){ recLevel = clamp(Math.round(v), 0, 100); if(rec.on && rec.seg) rec.seg.lvl = recLevel; hifiRecLevel(); }
+  function setRecLevel(v){ recLevel = clamp(Math.round(v), 0, 100); if(rec.on && rec.seg) levelPush(rec.seg, rec.seg.dur, recLevel); hifiRecLevel(); }
   function wireKnob(el, get, set){
     var drag = null;
     el.addEventListener('pointerdown', function(e){ drag = {y: e.clientY, v: get()}; try{ el.setPointerCapture(e.pointerId); }catch(_){} e.preventDefault(); });
@@ -3207,6 +3219,13 @@
     el.innerHTML = '<span class="tgw"><span class="tg crop" style="background-position:-1603px -291px"></span></span>';
     var l = document.createElement('i'); l.className = 'hled mtogm'; l.id = 'hLedFM'; l.style.cssText = 'left:1712px;top:538px;--c:#ff4a3a;--g:rgba(255,70,50,.7)'; scene.appendChild(l); hHot.hLedFM = l;
   })();
+  (function(){     // lateral esquerda da fita (tela Tape Deck do celular): madeira + os dois botões redondos originais da foto
+    var wd = document.createElement('div'); wd.className = 'hwoodL mtogm'; wd.style.cssText = 'left:1374px;top:466px;width:52px;height:194px;background:url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFBgoGBgUFBgwICQcKDgwPDg4MDQ0PERYTDxAVEQ0NExoTFRcYGRkZDxIbHRsYHRYYGRj/2wBDAQQEBAYFBgsGBgsYEA0QGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBj/wAARCAF0AH4DASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD5S1qNptZ01V4APJrRvAPO25zgCorgq2r2sZHK1LfKVfd3NfNp3SR9ovikZms5FnAuPvn8q3IlWDToFbnArB1Ytm0T3reuInNvCB/dFVPREQ+Mz72NDKo6jrmm3MUQ8sqdxp1+f3Y29elU1WZJU3nINZoKnxG1CURFB6t+lZOvJ5Wr28w5ycYrSCFyhXt1qh4lDJJatjnIqoblVtkWJhiVc+gNU/EMTSaNA6HlXHH41ak3NIhPQgVJqKBdIGRkBgapO0rhL4GWdx+yfd+byen4VkeHomj0ad3PLOePxrV8wfZPO7bMfpUGnIG0g4GAWJrOD0aKl8cRsIzK2PQmqmgp5ur3Ex4wSMVZj3LI5HQA1D4aDPJdNjnJrToZT3RpzFHRgOq/rWfaxREuWO05q4UKFy3fpWSyzPM3lnABrNGlbZFveJfFi7RkKKu3vF4ARxWfpA3+IC5OcVe1J92oEChfEkEdmzJ1Rg+oWyjoDXSTSboowBjC1zNyM30BPrW8ZfmC/wCzTqsVFX1M+7AWDd1IqrFcefOqlcYq6zeccMuBmle3ij2tGBmhbDkrstQDazY6GqPidg8Nu2MYNWoZso+VxiqetsJLWLPrUxfvFVEnHUl3hraM45wPwqfUlJ8PMcdapJkQg9gBWpc4l8NMParqOzREdYNMzftC/wDCL/7WMVb01SPDynHSsHcf7M8vPGeldLbYi8NKPaolpsODvJXKO8LbSHHOD+NM8MMEhuGxnJpj5MJPYg0uiMI7WXHrWk9IkR1lqaE43MuegrHluPInYKuc1qTTYRMLnNQx28UhLSAZrOOprUVyHw2hl1N26YFT3bg6q4PGKj8LPtuJG9qr37ltSdv9qrS99GKfusrXLeZq8MS+vWt8RP5uCOi9awg8beIYwoziuguZnETMg7YoqlUdjKLSFN4GMnFKyzIVBbdmi4UrYJtbBJzUX703EW5uKEtBvcvWyu4mXbyv61T1qN10+OQ8YNXoi0V8VTkPUeuOG0jBHSoiveLm/dK0UivYBs446VrQL53h2Q9MCueDo1hBs/Gt/TZf+JDMntWlVaoxpv3WcpuONuP4q62dfJ8OxnrkVyOf9Lx/tV1mpS/8SGFPapmtApvUy5ZFSwLZzx0pNFjdtPkkHOTVUui2E+/8K1NDcLpGAOtaVF7oqfxDrlXQQrt5b9KrIssjEB9uKtylpb4K/ASqC+aLqXa3GaygtDabJPDS4Dt61BfxkXMnPepvDkgUUXpD3MpHrVr4jKSstChp4z4hHy7q6DUn+zgQkZ8wjn0rntKYr4jNburRvcX8SiituPD6or6ohWFAo6AGs+KV5bhParuqMxxHu7YrMgjeKYNuqor3TOUnzG7PILaSCXbknjFGsxY0Qtt3bhn6VDdxvNawyA52mrOrO3/COge1ZR+I3l8BzdqC1vFj3rpLBdukyHrkVzumgm2Un3rorSUDSJBWtTcwpao5fYf7U2Z/izXUX67tJjPTArmdw/tfPvXTXcoOkRipl0NLW2ObugVt5c+1dDo0WdEDbdu0Z+tYGpAi2Yj2rotJdv8AhHSPaqqfCRS+MZBILmSeXbgjjFZEkrw3L+5rRtI3htZpCcbjWRPG0sxbdUUlcqtJplzRVKHaaWV8SSsBnFO0sl7gqvpTJAUecEU1uOexU0X5vEeT3P5V017/AMhdFXnFcj4fleXxIw9DXVhy+sEnnFViFqThnoZ2pALJ8wqhGymQDrV3VpN8u3vms6ONoZAzUov3SZfEbzKRp2QMc1Jq2D4YDdTjpQj79KbjpVa/dn8MPj+EVEPiNpP3DD0tiIdmMjnmtm2P/Evl5rA0KZpI3yOlb1srDTZX7VrWVmY0djF8pvt/me9bdyf+JfFzWV5o8zPvWpcqx02J+1Zs1Zj6oxMOzGB610uk4Hhgt0OOlcprszRxpgda6Kwdk8MJn+IVrNe4Y0n+8ZKqk6dkjPNYsjKJCOlbzvs0peOtc7JG80hK1lTNK25raPEsd9jO7IpJgr3Vwu3GKXR8/b1J9KY7f8TC5HvUxbuVa8LszfDMaDxHMSMYzXQWoaTUZpduFU9awNMPk65cyD+7XRaJKH0a6dx8xPWrxDdyMNojI1XD3cbR8hj+VRX0bosRxnOKm1J0tpYV6knNJqFyAsIYdcURWhMrXNa3UPp7RJywXJqscP4duo3GCorQ0lUS53Egh06ViyXBP9oQ9F5xWcG+c2l8BmeH418iU46ZrobYqdDlbbjmsTRh5dgfU5rZszu8PS/Wtaz1M8OrxMn7Mud2+ti5KjQ4m255rI531q3h2+HovrWXMy6fvXuYHiCNfIiOOuK3RhPDtrGgyWFZGsjzLAeoxV2O4I/s+HqvGa2qN+zVjGn/ABGadyoTT1ifhiuRWLp8TyeZ2wa6HVlR7ncCAETpWFptyD5oUdDWdPa5rVtcuaMGe7yg4ANVWyuo3Jxkk1o6M8dtclGOcioJ0hS4nl3Dk9Kmnqy5K1Mx7MP/AGpKdvBroLJMaXKqjbk1i27bLt2x1re085tWVu9VV1kZ0tInPas+/UIUYYwetJqrq0UJHG3FQ6w5bW41X1purBltoyPat4x0Rg3qdLpjM/lP0AWqF6uPtJVOTnmr+iuDp6t3AqlduQ0oPeudq0zoTvAz9N3LaMCvrWzpsbtoUwUZ5rOsAmDGxxmtuyeG20iVM5zVVR4cwdw87GOc9K1NSjddChDDHNUfKTz/ADt3fpWxevDc6REmcYrFO7LpqyZzmpbmtFAX0q9ZLn7MWTkY5qHUAmBGpzirFo5LRAdq3qfCYU/iZd1NmTzX6grWHpLqiSN1y1bmtOBp7N3Irm9IVmgc+9VTj7pNR+8dBpsatIzsOQKz7hgZJRzya2tKiDJJn0rFmQpdSemaxp2ub1LpWIbUbr4RMdo/vVtN+5YRxvketYRDJqaqK6NY40iVm5bFXP4iKS3Ry1/tfW05wRT9UG60G84pkkRm8TkZ4FXNWgEmnMV/hrddDmSumy1p0hGnIV4GPzqTUI0Fp5wfJ/u1HoOxtKUSUutKY4Rs5U1hJe8dEb+zuZ9ux+VyMVsaeqy2MqnmsqJcW6HHWtzRYc2cxPpTqjpXTMzaPM244zVzUFWKxiUcVFs/0nHvVzWocWcJHpWMbXNndLQwLhj8zgZrT0+NDaecXwf7tZ8q5t3OOlXdFUyQnfworapsc8L8wmoyE6c5bkY/KszShttTsO7mtPXti6UwjqppMIi05WY/erSHwkTV6ljdsZfLikYDPbFZl1gXD59c1e09s2r5NZt82btgPasKa1Omo9BsaK2qK7tj2rZUb7nHYCsNww1GMitmKTYWbrxVT+Imk9znZGMXipyOc1Y1BymnSjOd36VTnfPiJmqW/l3WLit+xzRejNPQ486ED39alvwsmnfMcEVDoUuNKCUmokm0wp71hL4jeL/dEEfyxRqTnHT3rZ02QpbFQM788+lYjgrFF9K2NOYG1X6GnUQ6b1Icj7Rj/aqzqUhe2CkY2Y59azt5+3Y7Zq9qLAWrfQVlGOptJ6GTJ80Uig4z19qvWAWPTvlOSaz0BaKX6VZ04kWmGPetamxzwfvIdrkeNCJ7+tUrBjLpsa5xtq5rsudKKVm2Em2xUCtIfCTJ/vTZskbyXTdwed1UJQ7XrFlwv96tLTsvZbe5rOvJmS7FqF5J61jTeptV+ER23XqADgd61o12qdx4IrEmJt7lVzzW3ErSWO7odtVUWzMqT3OXwZNbY+9Wb+ErZMc5qG3wNTYn1q7eMDasDWjbTSMor3WS6AR9hcHqOlS6gpWAd/aodAQskmOgp+qytHLtPSs2rzNF/CInJe3UqPmA+7V7Tg/2fJGCo+761myFreBJxyDWxYZktxPjAIoqN2Ko7lHy2+07s/NnpVjUQ/2fIGSw+76VX3H+2fbPSr1/mO3M+MgCs09Td7My0JS3YsPmI+7VjT1LQHt7VTjLXEDzngCrOlStJLtHStpK6OWD95DdfI+woB1PWqlhDuslOcVa19CqR56Go7RgLRQOKSbUAa/emppeTbgZ6Gq99GG11QRtI71e0hB9mJ96q3eX8QsPQVjB+8dFRe6YuoSZ1kDspH410H2j/Q/lXGFrmZ3EmpOe+6t+KKQ2jntiuiotEc1F6sw0jJ1MgdzVy/jItScVStZy2rH61p6k5WyJol8SJj8LG6IxiQgfxUzXphIqEDaaTQ2adWA/hqPVVZdu6ml+8Kb/AHRMuJtDQk9O1bdov/EqiIG0EVg2Lb9GkA/grotO+fSIg3oaxrGuH1MbP/E23e9at2v/ABKpSRuAFZuwf2rjPetbUfk0iUL6Cs+qN+jMBsQ6G5B69qTQZhGrkjcabfNs0aMH+OmaUrNu211WvBnCn+8LGtsZUAP8NR2ETG1BxRrjNAqg/wAVTaY5ayBqH8Bf/Lw0NLYpI0THABHNMv5IxrTMnJxiiyuYtsk0gwKz5ZVl1aSRD8uKzgtToqy1sUJoxHqGf7xz9K6JJlGlueny4rm5y0l8mPWtZ0ddLY57V0S10OSmrJsyNOjJ1JnPTNa2oYlsmA7VR0nD3DYrRljItpCaGlcqkr02yp4bbyp5FY9afrTqzjHaqulEtfMq0/Vo3HPvRs7kR1p6k1moh0916huSa37eSMaLGYzyAeK5yFybJh7VqaZcwnT1hY5bmsqqua0XypFb955vn4PXpWxcSRnRZDIeSBxWR9pXzPJ28bqsancwjT2hU4bisktTqqvlWhn3iibT1XoF5BpdFdVc571FM5Fko9qbpMbnn3rq+zY4bfvCTxI3mzxqp6VY0/EVkoaqGqkrfKrVoxxk2se30pNK1iqWtR3FWMf2JMc8rVJIDGoIOS/f0qe4nCaTIF/iNNSRpLdSP4RUqOo5yvIakCm+GTgL39av3zAaYwTniqrcqG7mpb0NFpgDdSKE9R8toszNDOL8qa3tQVUsJCKwdKXZfFu9bF+++yYe1VJ6io/wmYujMRqBbHU1sajGksR+bBrH0393eD3Na12jLMC3RqUmTRV4FNUKwqwHXgipbC2EeqJGW4IJpWz5gRRwKiS5K6vEfbFJq6BvlaRPsH9pbv8AaximX9sJNUeMNwADUm9fteMc5zVd7ktq8p9sUuU0qz0QjIWhZiOnAFXtOjSKIfNk1XXPmFGHBqa0RmmJXotNvWwQV3cydZYnUA2OhrfsFEmnofasDUv3l4fY1t6e+yyUVUnoTh/4rMu8UjTEXoWNNtmKAxHnNM1Ccm4jjA4FSW433OewIoXw3Il8ZdkQrJCTwCal1mRfJRQOgp2pKBJbgd8VFq0ZWEH2rOnq9ToqaLQybGURT7vvEnpWjd3WbfaUxnvWZYjN3krxWnfhTanC1o9zmhJxi0jNs2C3XHPNb2osr28JHBrAsQTcbSMHNbd+hSKA+9KpsaUNFYhnzCAxHOPzrLAIvYpCcjPStzU4wbeLHXbWBNIUiUjqDRS1jqTVXvGr5Z/tD/ZxnNZpBN7LIDgZ6Vo/aP8AQ/Nx822suGQvExPUmnDXcKuyNeDMwLAc4/KrWnMqW8xPJpumRgW8ueu2m2CF4pz71lduRvFWjcxbxg11zxzWlZ3X7gKEzisy+BFxtAyc1p2GFtRla1ktDng3Gd0Q3dust5tBwFGd1Jp6F4GcH+LGKsP/AMfrxn0xmotOJiunt2Hy5zSXwFte8XtWYLdQLnoBUGrTmW2GV24FTarFuuIJM1V1GZBIsJHpUwRc9jPt2MUAkfgk9KtTTfdVj96otRiUrFs6cU28jy0GO1aHN0GQBk1LaRxnIPrWtfz+ZFCCu3B/Oqlw0cJifHPerF3ie2gYcZNTLU3pF68UyQWxHda58QeZLMpP+rP510N2fJsk7lV4rGtVPlSzsOXop7CmtUWtif2bnHOOlZpg8uWFQf8AWH8q0ef7M8z36VWulPlRTqOUpU2OotDYs1McFyT2WqlhP5cUwC7sn8quWh86yfsWXmqFpiC2nY84NSlqWtrGZOGfUtoHGck+lWoZslkVvu0tu0cxlfHPaoLFNsspPc1qcz3Lr/OSw+9mpmjC7nA+bjmqis0U87OPlGMVaSTdas574rJu0TqsuYdfOXNsW4ANQakIjqkKBc5HWlvnDxxkdqplzLqsbZ6VUNjKb1JrpD5iJ2HenXseBGRjii/G2RcGopmYmMMaTbGoIfeKFs1lYZ6cVZutn2C12cGoL9D/AGaMVCshkjhXP3at7Ep2dkatwzSSxoV42/nVaSMKIwPu85FTmUGaPjtVZpf3xhPXBxWUG9TWSWjF3r5Xl/w5pY4wwkB+7xgVS2y/2buwd26ray/vhCOuBmnEclct27NHLIgXjb+VV7XZ9gut/J5qYSgTScdqzGkMccy5+9RT1JqO2xJZqGs2lUY68U+xjzvJx1pLBD/ZpzUUDOruAe9XJ2ZEYp6lnWHWOyOxP9aRz6VKqY06FQO3Wl1AINNiWTrmnu262iWPris1rA2lpIpXeQgGMe9U7LcdSA681dnDMoDcVX01CurA+9awWhzyepf1KEGZe3tVaVPMKZG3FWNVMh1RcfdxUN3uMS7OtZN6m8dixqKbdKQhe3Wsi2z8pPPPStu73Hw+gbrise0jIUHNbL4TB7mmqksjbarXreRrkMgXIIxtqyhkyDjCiku2hbUoGaso6XNd7F3y4/L8nb/tVlWTefrk0hXAAxtrX2/6fuz8mKoWjQrqU7LU0nuaVFoKykM7baybnPzEcc9K1nMmScZU1mXcZKk5q6aMKjNTTk3aU5K9utVYU8tmwN2TV603Dw+4XriqdnuEZ39c0T3Kp7EmqEN5e7oD0pkszRzQlBxxxSXp8yCJ24yajbLsB/dpJe4VJ3nYn1iXCAouBiqWjlm1Dcx4q1qY/wCJWGxk1V0NlaT3rVfw7mMvjsX9Qn2XGxl3H1qs0/lkEjdTr5S18AabdxBY1IrNK6uat2di/cMZNHY5xkcCsC1kdbgKeea3B/yCvm6YrCtGDattAyM1pS1TuY1dGrG5fT7LWJUXBPWq1yQ0kOeGHepr1cyKB2qrId7xE+uKzhrc1lpaxs7z5Gfasq2IWSbHLHvV3zG+0eRjjbms6M7HlI9cVNJbl1pPQu2M++1lV1yR0rEupHa4KjjmtiyXEjA96xrtgurbSMDNa0Ve5jW0sdBbsY9HU5zgciqCzeYSR8lXD/yCvl6YqnaQhkOahavUvZKwurMUaCBOgP3vWpo0yh9xnNVdVfKRN3zVuBt1kSeuKS+Ab/iEN2/maYTjpxVPRo3EhlXn/Zq3KN2mMB2zVTQpXNw0fvWy/hmUv4hfvflvlpLo/u1wKkv3X7UOOaru/A3c1nHY0luW5FZtMCL/ABDr6Viaem3UypGSD1relcjStyDoKwdLLSag7n1q6GzM626Not5k7cfd7etZ15ujaMr2bpV+E5vJDWffv/piL2zUQ6mk+ht/L5f2rHzbPu1i2e6RpC3dulavmfLtzxtrJsH/ANMde2amn1Kq7I0g3lzrx97t6Vi6gm7UwoGCT1rYmOLyM1j6oWj1BHHrWtDqZV+htxqy6YUb+EdfWoLU/uzx3q1E5OlbnHUVRjkxnbxWcd2W9kQ333VYjKqaswTK6FEHaoLtDPpxkXpmlswAD5fXFNL3Bv4yzCAbSRDx15rN0V1i1ZwTxmtKGN2Mg9qwoCIdYcE85q4axsY1Lq0jf1JAJhLjr2qvIwdkXbjPepL2bzrZWFVVYmeOs9tDVvVGpdssOjlDxkdfWsfQ1UmR881Pq9yGtdmegqHRIibSR1rWPux0Mn71SxdRiJZHxxVK4kSaaNVHJNXUDhGz0PWqCRCTUIxGemc1EFuaSe1y/k+Xn+LGMVSt5EhmkVhyDVzev2nyP4qovEI9QkEh64xU0luVV6F92JljfHFUdcVQY3zzV5w5RcdB0qlrcRFpG7VVJ2ZFVXVzXtGWbRwg5wOvpVGIhHZCucUzSLkLa7M9RTSxW4fPrSasxRleF2N1CQppqxxnYGPSp7AD7KpAwW71SvVaRMD+GpNOnJjMZ/hppe4Jy9817RwGlyM4FcpKryavI4GBnpXU2SeZ5rdsVglCLyUj1NVS2FiHojThAksNnf1pLeDbLubnFR2LlbY5NWVlBzioktS+xk6spldtvFX/AA42NOkRl5HeqMu5ppRWlocWbSXFavSJnB/vSVG+Ut1AOMetZUzmDWEKHaAfzrQ37FcelZDFrm93j1rOlsy6r1RtYj+17tvzYzurMhcz6w5c7gT+VWfMbyt/tjNZ6lra93n1opLcKstjcdvlDdATjHpVbxG2dOjRV5PepN+9UHrRrkWLSLNKn8RU37jMzSVMTru5rRuIC0u5e9Z8W5ZohWq0oGM1VRGVPWBSm/1z8cGmwKIppAOc/pUs2ArHvTIebhjSjrAqy5zWtXCWUjJySOlc3l47yQlslj09K3rf9wTGTkEVi3S7dSLdjTpOwV0jQsFEu6HOPerC2vlI8hbp29azrOVo5Q471oXk7CAKP4hRJaijL3TJnk+8y8bv0rQ8Pl40kBO4N3rKl/1bL3rX0wiGwPqRVTeliaWsri3BVZXC89c1QiQIoI5JzV2VCqFyc76qwkZQH3qKexpVSuiXH/Ev245z1qvKgdSTwRireB5OO1V5iMuB7UqXUKq2LluVaVA3HTFM8QF5EjAO0L3pYkLIHBxspdTImsB6gUR0kXNLkM2CT7rNzt/WtdrbzI1kDdR0rDi/1ar3rbsp2MO3rt4rSephS7FG6OAADy/6UIwjLFj6Us8bT3JZBgJVZQzMS/TNTBe4Xf8AeGuuXCnpu7+lZWoIYbzbnf71rHcljFjrWVeFnuTv60qZVUWPAhTA/GrFxIH2Y5xUEXzQBRUrQtGVNatamUXoUrk4lOBnNattEUslk3bt38NZk2GmY+laNq7+TGD93NTU2HS3FuJAriNuOOKosShR+2at6kv+lZ744qlHDLMhX+7zSp/CVWeqL+B5ezdx13VSUly79s1a8wfYMY+bpmqckMsKBf73NTRWoVXsaFvIGcxrzxzS3MReyaTdt2/w1Hpq/wClZ745p107+TIB93NJfEaS+EzLY5lGRjFaFtIELbuM1Rhwsyn1q2kLSMSK2ktDCOjL86LELnYMcVnQANp24jnNFFRT+Ap/GaK8rCD0rM1b5dRO3jiiioo7l1dhNP5tsnnmr0nIGaKK3e5itjFkY/aZRnit6ID+y4mxz60UVFXYukR3ADXqbueKhsyf7VmTtjpRRSp/COrui95Mf9nZ2jO6qN4T/asKdsdKKKijuwq9Ca3AW9fbxxUkoH9lytjn1oopfbNH8JgxsftMQzxW1HwOKKK6JHPHc//Z) 0 0/100% 100% no-repeat';
+    scene.appendChild(wd);
+    var msg = 'Ponha a chave SOURCE em fita para ouvir a fita.';
+    hot('hPrevM', 'Faixa anterior da fita', 1387, 503, 36, 36, 'round crop mtogm mside', function(){ if(powered && needSrc('tape', msg)) tapeSeek(-1); }).style.cssText += ';background:var(--bg) -1266px -535px/1725px 894px no-repeat';
+    hot('hNextM', 'Próxima faixa da fita', 1387, 584, 36, 36, 'round crop mtogm mside', function(){ if(powered && needSrc('tape', msg)) tapeSeek(1); }).style.cssText += ';background:var(--bg) -1345px -535px/1725px 894px no-repeat';
+  })();
   [['hLedP', 1512.5, '#ffe14a', 'rgba(255,225,60,.7)'], ['hLedS', 1566, '#3dffa0', 'rgba(60,255,160,.65)'], ['hLedF', 1619.5, '#ff4a3a', 'rgba(255,70,50,.7)']].forEach(function(l){
     var el = document.createElement('i'); el.className = 'hled'; el.id = l[0];
     el.style.cssText = 'left:' + l[1] + 'px;top:360px;--c:' + l[2] + ';--g:' + l[3];
@@ -3225,6 +3244,7 @@
     hHot.hLedS.classList.toggle('on', powered);
     hHot.hLedF.classList.toggle('on', powered && filterOn);
     hHot.hFilterM.classList.toggle('up', filterOn); hHot.hLedFM.classList.toggle('on', powered && filterOn);
+    hHot.hPrevM.classList.toggle('on', !!tseek && tseek.dir < 0); hHot.hNextM.classList.toggle('on', !!tseek && tseek.dir > 0);
   }
 
   /* alavanca RADIO-TAPE (ao lado do REC LEVEL): para cima liga o rádio */
@@ -3472,7 +3492,7 @@
     mIcon('mBack', 'back'); mIcon('mMenu', 'menu'); mIcon('mVolI', 'vol');
     mIcon('mPrev', 'prev'); mIcon('mNext', 'next'); mIcon('mAlbPrev', 'rew'); mIcon('mAlbNext', 'ff');
     mIcon('mRPrev', 'prev'); mIcon('mRNext', 'next');
-    [['mtRew', 'rew'], ['mtPlay', 'play'], ['mtFf', 'ff'], ['mtRec', 'rec'], ['mtStop', 'stop'], ['mtPause', 'pause'], ['mtPrev', 'prev'], ['mtPP', 'play'], ['mtNext', 'next'], ['mtStp', 'stop']].forEach(function(k){ $(k[0]).querySelector('.ic').innerHTML = IC[k[1]]; });
+    [['mtRew', 'rew'], ['mtPlay', 'play'], ['mtFf', 'ff'], ['mtRec', 'rec'], ['mtStop', 'stop'], ['mtPause', 'pause']].forEach(function(k){ $(k[0]).querySelector('.ic').innerHTML = IC[k[1]]; });
     [['mtDisc', 'disc'], ['mtTape', 'tape'], ['mtRadio', 'radio']].forEach(function(k){ $(k[0]).querySelector('.ti').innerHTML = IC[k[1]]; });
     $('qRadio').querySelector('.qi').innerHTML = IC.radio; $('qTape').querySelector('.qi').innerHTML = IC.tape; $('qRand').querySelector('.qi').innerHTML = IC.dice;
   }
@@ -3762,10 +3782,6 @@
       var on = {mtRec: rec.on, mtPlay: run, mtFf: deck === 'ff', mtRew: deck === 'rew', mtStop: false, mtPause: run && !ytPlay && powered};
       for(var id in on) $(id).classList.toggle('on', !!on[id]);
       $('mtRec').classList.toggle('blink', rec.on && !ytPlay);
-      var tpl = powered && mode === 'tape' && deck === 'play' && ytPlay;          // 4 botões do transporte
-      if(mc.tpl !== tpl){ mc.tpl = tpl; $('mtPP').querySelector('.ic').innerHTML = tpl ? IC.pause : IC.play; }
-      $('mtPP').classList.toggle('on', !!tpl);
-      $('mtPrev').classList.toggle('on', !!tseek && tseek.dir < 0); $('mtNext').classList.toggle('on', !!tseek && tseek.dir > 0);
       var lv = $('mtLvl'); if(document.activeElement !== lv && mc.lvl !== recLevel){ mc.lvl = recLevel; lv.value = recLevel; lv.style.setProperty('--p', recLevel + '%'); mTxt('mtLvlOut', String(recLevel)); }
       var sg = ns + '|' + tapeCur() + '|' + Math.floor(tapeLen()) + '|' + tape.segs.filter(function(g){ return g.est; }).length;
       if(sg !== mc.sigTape){ mc.sigTape = sg; mRows($('mTapeList'), tape.segs.map(function(g){ return [g.title + (g.artist ? ' — ' + g.artist : ''), (g.est ? '~' : '') + fmt(g.dur)]; }), tapeCur()); }
@@ -3787,7 +3803,7 @@
   }
 
   /* ----- botões ----- */
-  var MK_EQUIP = /^(mtRew|mtPlay|mtFf|mtRec|mtStop|mtPause)$/, MB_EQUIP = /^(mtPrev|mtPP|mtNext|mtStp|mPlay|mPrev|mNext|mAlbPrev|mAlbNext|mRPrev|mRNext|mRPlay)$/;
+  var MK_EQUIP = /^(mtRew|mtPlay|mtFf|mtRec|mtStop|mtPause)$/, MB_EQUIP = /^(mPlay|mPrev|mNext|mAlbPrev|mAlbNext|mRPrev|mRNext|mRPlay)$/;
   function mTap(id, fn){ $(id).addEventListener('click', function(e){ playClick(MK_EQUIP.test(id) ? 'key' : MB_EQUIP.test(id) ? 'btn' : 'ui'); fn(e); mobRefresh(); }); }
   mTap('mBack', function(){ minimizeDetail(); });
   mTap('mMenu', function(){ mSheetOpen(); });
@@ -3815,10 +3831,6 @@
   mTap('mtRec', function(){ if(rec.on) recStop(); else recStart(); });
   mTap('mtStop', function(){ if(powered) deckStop(); });
   mTap('mtPause', function(){ deckPauseKey(); });
-  mTap('mtPrev', function(){ if(powered && needSrc('tape', 'Ponha a chave SOURCE em fita para ouvir a fita.')) tapeSeek(-1); });   // PREVIOUS / NEXT: a fita corre até o começo da faixa
-  mTap('mtNext', function(){ if(powered && needSrc('tape', 'Ponha a chave SOURCE em fita para ouvir a fita.')) tapeSeek(1); });
-  mTap('mtPP', function(){ deckPlay(true); });
-  mTap('mtStp', function(){ if(powered) deckStop(); });
   mTap('mtMix', function(){ tapeMix(); });
   mTap('mtErase', function(){ tapeErase(); });
   $('mtLvl').addEventListener('input', function(e){ setRecLevel(+e.target.value); mc.lvl = recLevel; e.target.style.setProperty('--p', recLevel + '%'); mTxt('mtLvlOut', String(recLevel)); });
