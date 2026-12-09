@@ -517,8 +517,12 @@
   .mkey.rec.on{border-color:#ff4a3a}.mkey.rec.on i{background:#ff3a22;box-shadow:0 0 8px 3px rgba(255,60,40,.85)}
   .mkey.on.blink i{animation:ledb 1s linear infinite}
   .mkey:active{transform:translateY(3px);box-shadow:0 1px 0 #0a0603,inset 0 3px 6px rgba(0,0,0,.65)}
+  .mkeys.t4{grid-template-columns:repeat(4,1fr);gap:8px;margin:2px 0 4px}
+  .mkeys.t4 .mkey{padding:10px 2px 7px}
+  .mkeys.t4 .mkey small{font-size:9px;letter-spacing:.1em}
   .mrecrow{display:flex;align-items:center;gap:10px;margin:6px 2px;font:400 12px 'Special Elite',ui-monospace,monospace;color:#c9a05a}
   .mrecrow label{white-space:nowrap}
+  .mrecrow output{min-width:2.2em;text-align:right;color:#f1dcae}
   .mhelp{margin:6px 2px 0;font-size:12px;line-height:1.5;color:rgba(239,224,191,.58)}
   .mbtn2{height:38px;padding:0 16px;border-radius:9px;border:1.5px solid #b8924f;color:#f1dcae;font:400 13px 'Special Elite',ui-monospace,monospace;letter-spacing:.06em;
     background:linear-gradient(#4a3828,#2a1d12 55%,#1c130b);box-shadow:0 3px 0 #0e0905,inset 0 1px 0 rgba(255,235,190,.3)}
@@ -1050,9 +1054,15 @@
         <button class="mkey" id="mtStop" type="button"><i></i><span class="ic"></span><small>STOP</small></button>
         <button class="mkey" id="mtPause" type="button"><i></i><span class="ic"></span><small>PAUSE</small></button>
       </div>
-      <div class="mrecrow"><label for="mtLvl">Nível de gravação</label><input class="mrange" id="mtLvl" type="range" min="0" max="100" value="50"></div>
+      <div class="mkeys t4" role="group" aria-label="Transporte">
+        <button class="mkey" id="mtPrev" type="button" aria-label="Faixa anterior"><i></i><span class="ic"></span><small>PREVIOUS</small></button>
+        <button class="mkey" id="mtPP" type="button" aria-label="Tocar ou pausar"><i></i><span class="ic"></span><small>PLAY</small></button>
+        <button class="mkey" id="mtNext" type="button" aria-label="Próxima faixa"><i></i><span class="ic"></span><small>NEXT</small></button>
+        <button class="mkey" id="mtStp" type="button" aria-label="Parar"><i></i><span class="ic"></span><small>STOP</small></button>
       </div>
-      <p class="mhelp">Para gravar: toque um disco, vá à tela Tape Deck e aperte REC. A fita grava a faixa que estiver tocando e continua nas seguintes.</p>
+      </div>
+      <div class="mrecrow"><label for="mtLvl">Nível de gravação</label><input class="mrange" id="mtLvl" type="range" min="0" max="100" value="50"><output id="mtLvlOut">50</output></div>
+      <p class="mhelp">Para gravar: toque um disco, vá à tela Tape Deck e aperte REC. A fita grava a faixa que estiver tocando e continua nas seguintes. Cada faixa guarda o nível de gravação do momento e toca nesse volume depois.</p>
       <h3 class="mh">MINHA FITA</h3>
       <ul class="mlist" id="mTapeList"></ul>
       <div class="mbtnrow">
@@ -1881,13 +1891,19 @@
     vMute.setAttribute('aria-label', muted ? 'Ativar o som' : 'Silenciar');
     hifiVolume();
   }
+  function tapeGain(){              // nível gravado do trecho que está tocando na fita (50 = normal)
+    if(mode !== 'tape' || rec.on) return 1;
+    var g = tape.segs[tapeIdx];
+    return Math.pow((g && typeof g.lvl === 'number' ? g.lvl : 50) / 50, 1.3);
+  }
+  var lastTg = 1;
   function applyVolume(){
     paintVolume();
     if(!player || !playerReady) return;
     // adActive: silencia só durante o comercial; o volume escolhido pelo usuário não é alterado
     try{
       if(adActive || adSuspect || (mv && mv.gate && mv.gate.mute)){ player.setVolume(0); player.mute(); }     // comercial (ou suspeita de): volume 0 E mudo (nunca devolve o volume aqui)
-      else { player.setVolume(volume); if(muted || volume === 0) player.mute(); else player.unMute(); }
+      else { player.setVolume(clamp(Math.round(volume * tapeGain()), 0, 100)); if(muted || volume === 0) player.mute(); else player.unMute(); }
     }catch(e){}
   }
   vol.addEventListener('input', function(){
@@ -2029,6 +2045,7 @@
     } else if(playing){
       var base = clamp(0.25 + 0.9*mean + 0.25*beat, 0, 1.05);
       t = [base*(0.93 + 0.07*Math.sin(vt*1.3)), base*(0.93 + 0.07*Math.sin(vt*1.7 + 1))];
+      if(mode === 'tape' && !rec.on){ var tgv = Math.min(1.15, tapeGain()); t = [t[0]*tgv, t[1]*tgv]; }
     }
     if(rec.on){ var rg = 0.4 + 0.012*recLevel; t = [t[0]*rg, t[1]*rg]; }   /* nível de gravação mexe no VU */
     for(var k = 0; k < 2; k++){
@@ -2177,7 +2194,7 @@
   }
   function recNewSeg(a, t, cur){
     closeSeg();
-    var g = {vid: t.id, title: t.title, artist: a.artist || '', album: a.title, start: cur, dur: 0};
+    var g = {vid: t.id, title: t.title, artist: a.artist || '', album: a.title, start: cur, dur: 0, lvl: recLevel};   // lvl = nível de gravação no momento (vale na reprodução)
     tape.segs.push(g); rec.seg = g; tapeSave();
   }
   function recStart(){
@@ -2573,6 +2590,7 @@
 
   /* ----- relógio do deck (100 ms): gravação, fita, avanço/retrocesso ----- */
   function deckTick(){
+    var tg = tapeGain(); if(tg !== lastTg){ lastTg = tg; applyVolume(); }       // trecho ou fonte mudou: ajusta o volume ao nível gravado
     if(ytPlay) lastYtAt = performance.now();
     if(mode === 'radio' && radio.state === 'playing') lastRadAt = performance.now();
     var now = performance.now(), dt = Math.min(0.5, (now - lastTick)/1000 || 0.1); lastTick = now;
@@ -2993,7 +3011,7 @@
     try{ localStorage.setItem('gaveta:vol', String(volume)); }catch(e){}
     applyVolume();
   }
-  function setRecLevel(v){ recLevel = clamp(Math.round(v), 0, 100); hifiRecLevel(); }
+  function setRecLevel(v){ recLevel = clamp(Math.round(v), 0, 100); if(rec.on && rec.seg) rec.seg.lvl = recLevel; hifiRecLevel(); }
   function wireKnob(el, get, set){
     var drag = null;
     el.addEventListener('pointerdown', function(e){ drag = {y: e.clientY, v: get()}; try{ el.setPointerCapture(e.pointerId); }catch(_){} e.preventDefault(); });
@@ -3403,7 +3421,7 @@
      A "janela" no topo mostra um pedaço do mesmo aparelho do desktop (toca-discos, deck de fita, amplificador);
      embaixo ficam os controles grandes, próprios para o toque. Na horizontal / desktop nada muda.
      ===================================================================== */
-  var VIEWS = {disc: {x: 30, y: 285, w: 680, h: 430}, tape: {x: 1005, y: 440, w: 695, h: 355}, radio: {x: 1005, y: 40, w: 695, h: 370}};
+  var VIEWS = {disc: {x: 30, y: 285, w: 680, h: 430}, tape: {x: 1382, y: 475, w: 346, h: 173}, radio: {x: 1005, y: 40, w: 695, h: 370}};
   var TITLES = {disc: 'DISCO', tape: 'TAPE DECK', radio: 'RÁDIO'};
   var SVG = function(p, vb){ return '<svg viewBox="' + (vb || '0 0 24 24') + '" aria-hidden="true">' + p + '</svg>'; };
   var IC = {
@@ -3432,7 +3450,7 @@
     mIcon('mBack', 'back'); mIcon('mMenu', 'menu'); mIcon('mVolI', 'vol');
     mIcon('mPrev', 'prev'); mIcon('mNext', 'next'); mIcon('mAlbPrev', 'rew'); mIcon('mAlbNext', 'ff');
     mIcon('mRPrev', 'prev'); mIcon('mRNext', 'next');
-    [['mtRew', 'rew'], ['mtPlay', 'play'], ['mtFf', 'ff'], ['mtRec', 'rec'], ['mtStop', 'stop'], ['mtPause', 'pause']].forEach(function(k){ $(k[0]).querySelector('.ic').innerHTML = IC[k[1]]; });
+    [['mtRew', 'rew'], ['mtPlay', 'play'], ['mtFf', 'ff'], ['mtRec', 'rec'], ['mtStop', 'stop'], ['mtPause', 'pause'], ['mtPrev', 'prev'], ['mtPP', 'play'], ['mtNext', 'next'], ['mtStp', 'stop']].forEach(function(k){ $(k[0]).querySelector('.ic').innerHTML = IC[k[1]]; });
     [['mtDisc', 'disc'], ['mtTape', 'tape'], ['mtRadio', 'radio']].forEach(function(k){ $(k[0]).querySelector('.ti').innerHTML = IC[k[1]]; });
     $('qRadio').querySelector('.qi').innerHTML = IC.radio; $('qTape').querySelector('.qi').innerHTML = IC.tape; $('qRand').querySelector('.qi').innerHTML = IC.dice;
   }
@@ -3721,7 +3739,11 @@
       var on = {mtRec: rec.on, mtPlay: run, mtFf: deck === 'ff', mtRew: deck === 'rew', mtStop: false, mtPause: run && !ytPlay && powered};
       for(var id in on) $(id).classList.toggle('on', !!on[id]);
       $('mtRec').classList.toggle('blink', rec.on && !ytPlay);
-      var lv = $('mtLvl'); if(document.activeElement !== lv && mc.lvl !== recLevel){ mc.lvl = recLevel; lv.value = recLevel; lv.style.setProperty('--p', recLevel + '%'); }
+      var tpl = powered && mode === 'tape' && deck === 'play' && ytPlay;          // 4 botões do transporte
+      if(mc.tpl !== tpl){ mc.tpl = tpl; $('mtPP').querySelector('.ic').innerHTML = tpl ? IC.pause : IC.play; $('mtPP').querySelector('small').textContent = tpl ? 'PAUSE' : 'PLAY'; }
+      $('mtPP').classList.toggle('on', !!tpl);
+      $('mtPrev').classList.toggle('on', !!tseek && tseek.dir < 0); $('mtNext').classList.toggle('on', !!tseek && tseek.dir > 0);
+      var lv = $('mtLvl'); if(document.activeElement !== lv && mc.lvl !== recLevel){ mc.lvl = recLevel; lv.value = recLevel; lv.style.setProperty('--p', recLevel + '%'); mTxt('mtLvlOut', String(recLevel)); }
       var sg = ns + '|' + tapeCur() + '|' + Math.floor(tapeLen()) + '|' + tape.segs.filter(function(g){ return g.est; }).length;
       if(sg !== mc.sigTape){ mc.sigTape = sg; mRows($('mTapeList'), tape.segs.map(function(g){ return [g.title + (g.artist ? ' — ' + g.artist : ''), (g.est ? '~' : '') + fmt(g.dur)]; }), tapeCur()); }
     } else if(mview === 'radio'){
@@ -3742,7 +3764,7 @@
   }
 
   /* ----- botões ----- */
-  var MK_EQUIP = /^(mtRew|mtPlay|mtFf|mtRec|mtStop|mtPause)$/, MB_EQUIP = /^(mPlay|mPrev|mNext|mAlbPrev|mAlbNext|mRPrev|mRNext|mRPlay)$/;
+  var MK_EQUIP = /^(mtRew|mtPlay|mtFf|mtRec|mtStop|mtPause|mtPrev|mtPP|mtNext|mtStp)$/, MB_EQUIP = /^(mPlay|mPrev|mNext|mAlbPrev|mAlbNext|mRPrev|mRNext|mRPlay)$/;
   function mTap(id, fn){ $(id).addEventListener('click', function(e){ playClick(MK_EQUIP.test(id) ? 'key' : MB_EQUIP.test(id) ? 'btn' : 'ui'); fn(e); mobRefresh(); }); }
   mTap('mBack', function(){ minimizeDetail(); });
   mTap('mMenu', function(){ mSheetOpen(); });
@@ -3770,9 +3792,13 @@
   mTap('mtRec', function(){ if(rec.on) recStop(); else recStart(); });
   mTap('mtStop', function(){ if(powered) deckStop(); });
   mTap('mtPause', function(){ deckPauseKey(); });
+  mTap('mtPrev', function(){ if(powered && needSrc('tape', 'Ponha a chave SOURCE em fita para ouvir a fita.')) tapeSeek(-1); });   // PREVIOUS / NEXT: a fita corre até o começo da faixa
+  mTap('mtNext', function(){ if(powered && needSrc('tape', 'Ponha a chave SOURCE em fita para ouvir a fita.')) tapeSeek(1); });
+  mTap('mtPP', function(){ deckPlay(true); });
+  mTap('mtStp', function(){ if(powered) deckStop(); });
   mTap('mtMix', function(){ tapeMix(); });
   mTap('mtErase', function(){ tapeErase(); });
-  $('mtLvl').addEventListener('input', function(e){ setRecLevel(+e.target.value); mc.lvl = recLevel; e.target.style.setProperty('--p', recLevel + '%'); });
+  $('mtLvl').addEventListener('input', function(e){ setRecLevel(+e.target.value); mc.lvl = recLevel; e.target.style.setProperty('--p', recLevel + '%'); mTxt('mtLvlOut', String(recLevel)); });
   $('mTapeList').addEventListener('click', function(e){ var b = e.target.closest ? e.target.closest('.mrow') : null; if(b){ playClick('ui'); tapeJump(+b.getAttribute('data-i')); mobRefresh(); } });
   // rádio
   mTap('mRPrev', function(){ if(!powered) return; if(mode !== 'radio') setSource('radio'); else radioStep(-1); });
