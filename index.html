@@ -517,9 +517,25 @@
   .mkey.rec.on{border-color:#ff4a3a}.mkey.rec.on i{background:#ff3a22;box-shadow:0 0 8px 3px rgba(255,60,40,.85)}
   .mkey.on.blink i{animation:ledb 1s linear infinite}
   .mkey:active{transform:translateY(3px);box-shadow:0 1px 0 #0a0603,inset 0 3px 6px rgba(0,0,0,.65)}
-  .mkeys.t4{grid-template-columns:repeat(4,1fr);gap:8px;margin:2px 0 4px}
-  .mkeys.t4 .mkey{padding:10px 2px 7px}
-  .mkeys.t4 .mkey small{font-size:9px;letter-spacing:.1em}
+  .mfix .mbtnrow{margin:4px 0 4px}
+  .mbtn2.fast{border-color:#58c995;color:#dcffee;background:linear-gradient(#25664b,#14402f 55%,#0e2f22);box-shadow:0 3px 0 #06180f,inset 0 1px 0 rgba(190,255,225,.28)}
+  /* tela Tape Deck do celular: botões redondos do transporte na lateral da fita e chave de filtro sobre a madeira */
+  .mtrk,.mtogm{display:none!important}
+  .tgw{position:absolute;inset:0;transform:scale(.76)}
+  @media (max-aspect-ratio:5/4){
+    body.mtape .mtrk{display:flex!important}
+    body.mtape .mtogm{display:block!important}
+  }
+  .mtrk{position:absolute;left:0;top:0;bottom:0;width:46px;z-index:30;flex-direction:column;align-items:center;justify-content:space-evenly;
+    background:linear-gradient(90deg,#0d0b09,#1c1815);border-right:1px solid rgba(184,146,79,.38);box-shadow:4px 0 10px rgba(0,0,0,.5)}
+  .mrb{width:34px;height:34px;flex:none;display:grid;place-items:center;padding:0;border-radius:50%;border:1.5px solid #2e1f0c;color:#2a1a07;cursor:pointer;-webkit-tap-highlight-color:transparent;
+    background:radial-gradient(circle at 36% 30%,#fff2c6 0,#e6c070 24%,#b88a3c 58%,#6b4818 100%);
+    box-shadow:0 2px 4px rgba(0,0,0,.75),inset 0 1px 1px rgba(255,255,255,.55),inset 0 -2px 3px rgba(60,35,5,.55)}
+  .mrb.pp{width:38px;height:38px}
+  .mrb .ic svg{width:16px;height:16px;display:block}
+  .mrb.pp .ic svg{width:19px;height:19px}
+  .mrb:active{transform:scale(.94);box-shadow:0 0 2px rgba(0,0,0,.8),inset 0 2px 4px rgba(60,35,5,.7)}
+  .mrb.on{box-shadow:0 0 13px 4px rgba(255,225,170,.7),0 2px 4px rgba(0,0,0,.75),inset 0 1px 1px rgba(255,255,255,.55)}
   .mrecrow{display:flex;align-items:center;gap:10px;margin:6px 2px;font:400 12px 'Special Elite',ui-monospace,monospace;color:#c9a05a}
   .mrecrow label{white-space:nowrap}
   .mrecrow output{min-width:2.2em;text-align:right;color:#f1dcae}
@@ -968,6 +984,12 @@
         <video class="mvv" id="mVbtn" muted playsinline preload="auto" disablepictureinpicture tabindex="-1"></video>
         <video class="mvv" id="mVloop" muted loop playsinline preload="auto" disablepictureinpicture tabindex="-1"></video>
       </div>
+      <div class="mtrk" id="mTransp" role="group" aria-label="Transporte da fita">
+        <button class="mrb" id="mtPrev" type="button" aria-label="Faixa anterior" title="Faixa anterior"><span class="ic"></span></button>
+        <button class="mrb pp" id="mtPP" type="button" aria-label="Tocar ou pausar" title="Tocar ou pausar"><span class="ic"></span></button>
+        <button class="mrb" id="mtNext" type="button" aria-label="Próxima faixa" title="Próxima faixa"><span class="ic"></span></button>
+        <button class="mrb" id="mtStp" type="button" aria-label="Parar" title="Parar"><span class="ic"></span></button>
+      </div>
       <div class="scene nodisc" id="scene">
         <div class="hplat"></div>
         <div class="hstrobe"></div>
@@ -1054,21 +1076,15 @@
         <button class="mkey" id="mtStop" type="button"><i></i><span class="ic"></span><small>STOP</small></button>
         <button class="mkey" id="mtPause" type="button"><i></i><span class="ic"></span><small>PAUSE</small></button>
       </div>
-      <div class="mkeys t4" role="group" aria-label="Transporte">
-        <button class="mkey" id="mtPrev" type="button" aria-label="Faixa anterior"><i></i><span class="ic"></span><small>PREVIOUS</small></button>
-        <button class="mkey" id="mtPP" type="button" aria-label="Tocar ou pausar"><i></i><span class="ic"></span><small>PLAY</small></button>
-        <button class="mkey" id="mtNext" type="button" aria-label="Próxima faixa"><i></i><span class="ic"></span><small>NEXT</small></button>
-        <button class="mkey" id="mtStp" type="button" aria-label="Parar"><i></i><span class="ic"></span><small>STOP</small></button>
+      <div class="mbtnrow fastrow">
+        <button class="mbtn2 fast" id="mtMix" type="button">Criar fita rápida</button>
+        <button class="mbtn2 fast" id="mtErase" type="button">Apagar fita</button>
       </div>
       </div>
       <div class="mrecrow"><label for="mtLvl">Nível de gravação</label><input class="mrange" id="mtLvl" type="range" min="0" max="100" value="50"><output id="mtLvlOut">50</output></div>
       <p class="mhelp">Para gravar: toque um disco, vá à tela Tape Deck e aperte REC. A fita grava a faixa que estiver tocando e continua nas seguintes. Cada faixa guarda o nível de gravação do momento e toca nesse volume depois.</p>
       <h3 class="mh">MINHA FITA</h3>
       <ul class="mlist" id="mTapeList"></ul>
-      <div class="mbtnrow">
-        <button class="mbtn2" id="mtMix" type="button">Criar fita rápida</button>
-        <button class="mbtn2" id="mtErase" type="button">Apagar fita</button>
-      </div>
     </section>
 
     <section class="msc" id="mbRadio" aria-label="Rádio" hidden>
@@ -3186,6 +3202,11 @@
     else chaveSet(mode === 'lp' ? 'tape' : 'lp');
   });
   tog('hFilter', 'Filtro (ligado = sem ruído; desligado = ruído de vinil / fita)', 1603, function(){ filterOn = !filterOn; });
+  (function(){     // a mesma chave, repetida sobre a madeira ao lado da fita (só aparece na tela Tape Deck do celular)
+    var el = hot('hFilterM', 'Filtro: ligado = sem chiado; desligado = com chiado da fita', 1695, 543, 34, 58, 'rect htog mtogm', function(){ filterOn = !filterOn; });
+    el.innerHTML = '<span class="tgw"><span class="tg crop" style="background-position:-1603px -291px"></span></span>';
+    var l = document.createElement('i'); l.className = 'hled mtogm'; l.id = 'hLedFM'; l.style.cssText = 'left:1712px;top:538px;--c:#ff4a3a;--g:rgba(255,70,50,.7)'; scene.appendChild(l); hHot.hLedFM = l;
+  })();
   [['hLedP', 1512.5, '#ffe14a', 'rgba(255,225,60,.7)'], ['hLedS', 1566, '#3dffa0', 'rgba(60,255,160,.65)'], ['hLedF', 1619.5, '#ff4a3a', 'rgba(255,70,50,.7)']].forEach(function(l){
     var el = document.createElement('i'); el.className = 'hled'; el.id = l[0];
     el.style.cssText = 'left:' + l[1] + 'px;top:360px;--c:' + l[2] + ';--g:' + l[3];
@@ -3203,6 +3224,7 @@
     hHot.hLedS.style.setProperty('--g', lc[1]);
     hHot.hLedS.classList.toggle('on', powered);
     hHot.hLedF.classList.toggle('on', powered && filterOn);
+    hHot.hFilterM.classList.toggle('up', filterOn); hHot.hLedFM.classList.toggle('on', powered && filterOn);
   }
 
   /* alavanca RADIO-TAPE (ao lado do REC LEVEL): para cima liga o rádio */
@@ -3478,6 +3500,7 @@
     t0.setAttribute('data-v', onDisc ? 'rand' : 'disc'); t0.setAttribute('aria-selected', 'false');
     t0.querySelector('.ti').innerHTML = onDisc ? IC.dice : IC.disc; t0.querySelector('.tl').textContent = onDisc ? 'Sortear' : 'Disco';
     $('mTitleBox').setAttribute('data-v', mview); $('mTitle').textContent = TITLES[mview]; $('mIco').innerHTML = IC[mview];
+    document.body.classList.toggle('mtape', mview === 'tape');          // mostra os botões da lateral e a chave de filtro (CSS: só em pé)
     var mb = $('mbody'); if(mb) mb.scrollTop = 0;
     fitScene();
   }
@@ -3740,7 +3763,7 @@
       for(var id in on) $(id).classList.toggle('on', !!on[id]);
       $('mtRec').classList.toggle('blink', rec.on && !ytPlay);
       var tpl = powered && mode === 'tape' && deck === 'play' && ytPlay;          // 4 botões do transporte
-      if(mc.tpl !== tpl){ mc.tpl = tpl; $('mtPP').querySelector('.ic').innerHTML = tpl ? IC.pause : IC.play; $('mtPP').querySelector('small').textContent = tpl ? 'PAUSE' : 'PLAY'; }
+      if(mc.tpl !== tpl){ mc.tpl = tpl; $('mtPP').querySelector('.ic').innerHTML = tpl ? IC.pause : IC.play; }
       $('mtPP').classList.toggle('on', !!tpl);
       $('mtPrev').classList.toggle('on', !!tseek && tseek.dir < 0); $('mtNext').classList.toggle('on', !!tseek && tseek.dir > 0);
       var lv = $('mtLvl'); if(document.activeElement !== lv && mc.lvl !== recLevel){ mc.lvl = recLevel; lv.value = recLevel; lv.style.setProperty('--p', recLevel + '%'); mTxt('mtLvlOut', String(recLevel)); }
@@ -3764,7 +3787,7 @@
   }
 
   /* ----- botões ----- */
-  var MK_EQUIP = /^(mtRew|mtPlay|mtFf|mtRec|mtStop|mtPause|mtPrev|mtPP|mtNext|mtStp)$/, MB_EQUIP = /^(mPlay|mPrev|mNext|mAlbPrev|mAlbNext|mRPrev|mRNext|mRPlay)$/;
+  var MK_EQUIP = /^(mtRew|mtPlay|mtFf|mtRec|mtStop|mtPause)$/, MB_EQUIP = /^(mtPrev|mtPP|mtNext|mtStp|mPlay|mPrev|mNext|mAlbPrev|mAlbNext|mRPrev|mRNext|mRPlay)$/;
   function mTap(id, fn){ $(id).addEventListener('click', function(e){ playClick(MK_EQUIP.test(id) ? 'key' : MB_EQUIP.test(id) ? 'btn' : 'ui'); fn(e); mobRefresh(); }); }
   mTap('mBack', function(){ minimizeDetail(); });
   mTap('mMenu', function(){ mSheetOpen(); });
