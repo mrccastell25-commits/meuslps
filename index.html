@@ -505,6 +505,58 @@
     background:radial-gradient(ellipse at 50% 40%,#0b2a18,#04120a 75%);box-shadow:inset 0 0 14px #000,0 0 0 1px rgba(125,255,176,.25);font-family:ui-monospace,Menlo,Consolas,monospace}
   .mlcd b{font-size:34px;letter-spacing:.06em;font-weight:600;line-height:1.1}
   .mlcd span{font-size:12px;opacity:.85}
+  /* MODO CARRO (celular em pé): botões grandes, uma rádio por botão, setas ao lado */
+  .car,.car-tabs.mini{display:none}
+  @media (max-aspect-ratio:5/4){
+    .car:not([hidden]){display:flex}
+    .car-tabs.mini{display:flex;margin:0 0 8px}
+  }
+  .car{position:absolute;inset:0;z-index:70;flex-direction:column;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px calc(10px + env(safe-area-inset-bottom,0px));background:radial-gradient(ellipse at 50% 0,#2a1c10,#0c0805 74%);color:#efe0bf;font-family:'Bricolage Grotesque',system-ui,sans-serif}
+  .car-tabs{display:flex;border:1px solid rgba(184,146,79,.42);border-radius:12px;background:#110b06;overflow:hidden;flex:none}
+  .ctab{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 4px;border:0;background:transparent;font:800 15px/1 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:.12em;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .ctab+.ctab{border-left:1px solid rgba(184,146,79,.3)}
+  .ctab .ic svg{width:26px;height:26px;display:block;flex:none}
+  .ctab.rad{color:#38b6ff}
+  .ctab.cmd{color:#e7b866}
+  .ctab.on{background:linear-gradient(#1c130b,#130d07);box-shadow:inset 0 -3px 0 currentColor}
+  .car-tabs.mini .ctab{min-height:42px;font-size:12.5px;letter-spacing:.1em}
+  .car-tabs.mini .ctab .ic svg{width:22px;height:22px}
+  .car-disp{flex:none;border:1.5px solid rgba(255,196,110,.7);border-radius:14px;padding:12px 10px 10px;text-align:center;background:linear-gradient(#1b120a,#0e0905);box-shadow:inset 0 0 14px rgba(0,0,0,.7),0 0 16px rgba(255,170,60,.18)}
+  .car-disp b{display:block;overflow:hidden;white-space:nowrap;font-size:29px;line-height:1.2;font-weight:800;color:#fff1cf}
+  .car-live{display:flex;align-items:center;gap:12px;margin-top:6px}
+  .car-live i{flex:1;height:3px;border-radius:2px;background:linear-gradient(90deg,transparent,#2aa5f5)}
+  .car-live i:last-child{background:linear-gradient(270deg,transparent,#2aa5f5)}
+  .car-live span{font-size:24px;font-weight:800;letter-spacing:.03em;color:#38b6ff;text-shadow:0 0 10px rgba(56,182,255,.55)}
+  .car-live span.warn{color:#ff8a5c;text-shadow:0 0 10px rgba(255,120,70,.5)}
+  .car-live span.idle{color:#e7b866;text-shadow:none}
+  .car-ctl{flex:none;display:flex;justify-content:space-around;align-items:flex-start;padding:2px 0 0}
+  .cc{display:flex;flex-direction:column;align-items:center;gap:8px;padding:0;border:0;background:none;color:#e9d9b6;-webkit-tap-highlight-color:transparent}
+  .cc small{font:800 15px/1 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:.04em}
+  .cc .ring{width:84px;height:84px;display:grid;place-items:center;border-radius:50%;border:2.5px solid #b8924f;background:radial-gradient(circle at 40% 30%,#4a3823,#1b130c 72%);box-shadow:0 5px 12px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,235,190,.25)}
+  .cc .ring svg{width:40px;height:40px;display:block}
+  .cc.big .ring{width:108px;height:108px;border-color:#ffb347;color:#ffd58a;box-shadow:0 5px 14px rgba(0,0,0,.6),0 0 22px rgba(255,170,60,.4),inset 0 1px 0 rgba(255,235,190,.4)}
+  .cc.big .ring svg{width:52px;height:52px}
+  .cc.big small{color:#ffcf7a;font-size:18px}
+  .cc:active .ring{transform:scale(.95)}
+  .car-main{flex:1;min-height:0;display:flex;gap:10px}
+  .car-list{flex:1;min-width:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:3px 0 6px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .car-list::-webkit-scrollbar{display:none}
+  .cbtn{flex:none;width:100%;min-height:82px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px 12px;border-radius:14px;border:1.5px solid rgba(184,146,79,.55);background:linear-gradient(#3a2a1a,#231710);color:#f6e6c4;box-shadow:0 3px 8px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,225,170,.12);-webkit-tap-highlight-color:transparent}
+  .cbtn b{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:24px;line-height:1.15;font-weight:700}
+  .cbtn small{font-size:15px;color:#c9b38a}
+  .cbtn.cur{border-color:#38b6ff;color:#fff;background:linear-gradient(#123556,#0a1e33);box-shadow:0 0 16px rgba(56,182,255,.55),inset 0 0 0 1px rgba(130,205,255,.4)}
+  .cbtn.cur small{color:#8fd4ff}
+  .cbtn:active{transform:scale(.985);filter:brightness(1.12)}
+  .car-arrows{flex:none;width:68px;display:flex;flex-direction:column;gap:10px;padding:3px 0 6px}
+  .car-arrows button{flex:1;display:grid;place-items:center;padding:0;border-radius:14px;border:1.5px solid rgba(184,146,79,.55);background:linear-gradient(#3a2a1a,#231710);color:#ffd58a;box-shadow:0 3px 8px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,225,170,.12);-webkit-tap-highlight-color:transparent}
+  .car-arrows button svg{width:42px;height:42px;display:block}
+  .car-arrows button:active{filter:brightness(1.2)}
+  .car-arrows button:disabled{opacity:.3}
+  .car-vol{flex:none;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:1.5px solid rgba(184,146,79,.45);background:linear-gradient(#1b120a,#110b06);color:#d9bf8a}
+  .car-vol .ic svg{width:30px;height:30px;display:block}
+  .car-vol b{min-width:3em;text-align:right;font-size:17px}
+  .mlcd .mclk{position:absolute;left:11px;top:7px;font-size:10px;letter-spacing:.08em;opacity:.7;line-height:1}
+  .mlcd #mTapeSub{align-self:stretch;text-align:center;overflow:hidden;white-space:nowrap}   /* largura fixa: o letreiro rola quando o texto não cabe */
   .mkeys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 8px}
   .mkey{position:relative;display:grid;justify-items:center;gap:4px;padding:12px 4px 8px;border-radius:12px;border:1.5px solid #5a4631;color:#f1dcae;
     background:linear-gradient(#34261a,#1c130b);box-shadow:0 4px 0 #0a0603,0 5px 8px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,235,190,.2);transition:transform .06s,box-shadow .06s}
@@ -1054,7 +1106,7 @@
 
     <section class="msc" id="mbTape" aria-label="Tape Deck" hidden>
       <div class="mfix">
-      <div class="mlcd"><b id="mTapeCnt">0:00</b><span id="mTapeSub">Fita vazia</span><span class="mled" aria-hidden="true"></span></div>
+      <div class="mlcd"><span class="mclk" id="mTapeClk" aria-hidden="true">--:--</span><b id="mTapeCnt">0:00</b><span id="mTapeSub">Fita vazia</span><span class="mled" aria-hidden="true"></span></div>
       <div class="mkeys">
         <button class="mkey" id="mtRew" type="button"><i></i><span class="ic"></span><small>REW</small></button>
         <button class="mkey" id="mtPlay" type="button"><i></i><span class="ic"></span><small>PLAY</small></button>
@@ -1071,10 +1123,12 @@
       <div class="mrecrow"><label for="mtLvl">Nível de gravação</label><input class="mrange" id="mtLvl" type="range" min="0" max="100" value="50"><output id="mtLvlOut">50</output></div>
       <h3 class="mh">MINHA FITA</h3>
       <ul class="mlist" id="mTapeList"></ul>
+      <div id="mTapePad" aria-hidden="true"></div>
     </section>
 
     <section class="msc" id="mbRadio" aria-label="Rádio" hidden>
       <div class="mfix">
+      <div class="car-tabs mini" role="group" aria-label="Modo de tela"><span class="ctab rad on" aria-current="true"><span class="ic" data-ic="radio"></span>RÁDIO</span><button class="ctab cmd" id="cEnter" type="button"><span class="ic" data-ic="car"></span>MODO CARRO</button></div>
       <div class="mcard mst"><b id="mRName">—</b><span id="mRInfo">—</span><span class="mled" aria-hidden="true"></span></div>
       <div class="mctl">
         <button class="mk" id="mRPrev" type="button" aria-label="Rádio anterior"></button>
@@ -1105,6 +1159,27 @@
       <button class="mi danger" id="msExit" type="button" role="menuitem">Encerrar e sair</button>
       <button class="mi cancel" id="msCancel" type="button">Fechar</button>
     </div>
+  </div>
+
+  <div class="car" id="carMode" hidden role="region" aria-label="Modo carro">
+    <div class="car-tabs">
+      <button class="ctab rad" id="cExit" type="button" aria-label="Voltar ao rádio"><span class="ic" data-ic="radio"></span>RÁDIO</button>
+      <span class="ctab cmd on" aria-current="true"><span class="ic" data-ic="car"></span>MODO CARRO</span>
+    </div>
+    <div class="car-disp"><b id="cName">—</b><div class="car-live"><i></i><span id="cStat">AO VIVO</span><i></i></div></div>
+    <div class="car-ctl">
+      <button class="cc" id="cmPrev" type="button" aria-label="Rádio anterior"><span class="ring"><span class="ic" data-ic="rew"></span></span><small>ANTERIOR</small></button>
+      <button class="cc big" id="cPlay" type="button" aria-label="Tocar ou pausar"><span class="ring"><span class="ic"></span></span><small id="cPlayL">OUVIR</small></button>
+      <button class="cc" id="cmNext" type="button" aria-label="Próxima rádio"><span class="ring"><span class="ic" data-ic="ff"></span></span><small>PRÓXIMA</small></button>
+    </div>
+    <div class="car-main">
+      <div class="car-list" id="cList" role="listbox" aria-label="Rádios"></div>
+      <div class="car-arrows">
+        <button id="cUp" type="button" aria-label="Subir na lista"><span class="ic" data-ic="up"></span></button>
+        <button id="cDown" type="button" aria-label="Descer na lista"><span class="ic" data-ic="down"></span></button>
+      </div>
+    </div>
+    <div class="car-vol"><span class="ic" data-ic="vol"></span><input class="mrange" id="cVolR" type="range" min="0" max="100" value="80" aria-label="Volume"><b id="cVolV">80%</b></div>
   </div>
 
   <div class="detail-inner">
@@ -2919,7 +2994,7 @@
   }
   var tapeUiOn = null;
   /* rolagem horizontal dos textos longos dos displays */
-  var MQ_SEL = '#l2t, #hLcd1 .lcdl.cur .lt, #mTrk, #mArt, #mAlb, #mTapeSub, #mRName, #mRInfo, .mrow.cur .t', mqAt = 0;   // listas: só a linha selecionada rola
+  var MQ_SEL = '#l2t, #hLcd1 .lcdl.cur .lt, #mTrk, #mArt, #mAlb, #mTapeSub, #mRName, #mRInfo, #cName, .cbtn.cur b, .mrow.cur .t', mqAt = 0;   // listas: só a linha selecionada rola
   var MQ_SPEED = 42;                  // px por segundo (letreiro: velocidade constante)
   var mqReduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   function mqMeasure(el){
@@ -3483,6 +3558,9 @@
     power: SVG('<path d="M12 3v8.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><path d="M6.6 6.8a8 8 0 1010.8 0" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>'),
     radio: SVG('<rect x="2.5" y="8" width="19" height="12" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 8L17 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="14" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.5 12.5h5M5.5 15.5h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>')
   };
+  IC.car = SVG('<path d="M3.5 15.5v-3l1.8-4.2A2 2 0 0 1 7.1 7h9.8a2 2 0 0 1 1.8 1.3l1.8 4.2v3H3.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M3.5 12.5h17" stroke="currentColor" stroke-width="1.5"/><circle cx="7.5" cy="16.5" r="1.7" fill="currentColor"/><circle cx="16.5" cy="16.5" r="1.7" fill="currentColor"/>');
+  IC.up = SVG('<path d="M5.5 15.5l6.5-6.5 6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>');
+  IC.down = SVG('<path d="M5.5 8.5l6.5 6.5 6.5-6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>');
   var mview = 'disc', mseeking = false, mmq = window.matchMedia ? window.matchMedia('(max-aspect-ratio: 5/4)') : null;
   var mc = {txt: {}, ic: {}, sigT: '', sigTape: '', sigR: '', ridx: -1, vol: -1, lvl: -1};
   function isPortrait(){ return !!(mmq && mmq.matches); }
@@ -3522,6 +3600,8 @@
     $('mTitleBox').setAttribute('data-v', mview); $('mTitle').textContent = TITLES[mview]; $('mIco').innerHTML = IC[mview];
     document.body.classList.toggle('mtape', mview === 'tape');          // mostra os botões da lateral e a chave de filtro (CSS: só em pé)
     var mb = $('mbody'); if(mb) mb.scrollTop = 0;
+    if(mview !== 'radio') carClose();
+    mc.tapeScroll = true; mc.tapeEnter = true;                        // ao entrar no Tape Deck a faixa atual aparece primeiro
     fitScene();
   }
   function mobSync(){      // a tela acompanha a fonte que está ativa
@@ -3747,6 +3827,50 @@
     }).join('');
   }
 
+  /* ===== MODO CARRO (rádio): uma emissora por botão, largura total, setas ao lado ===== */
+  var car = {on: false, sig: '', idx: -2, pl: null, vol: -1, ready: false};
+  function carInit(){
+    if(car.ready) return; car.ready = true;
+    document.querySelectorAll('#carMode [data-ic], #mbRadio [data-ic]').forEach(function(e){ e.innerHTML = IC[e.getAttribute('data-ic')] || ''; });
+  }
+  function carOpen(){ if(!isPortrait() || mview !== 'radio') return; carInit(); car.on = true; car.sig = ''; car.idx = -2; car.pl = null; car.vol = -1; $('carMode').hidden = false; mobRefresh(); }
+  function carClose(){ car.on = false; $('carMode').hidden = true; }
+  function carArrows(){ var l = $('cList'); $('cUp').disabled = l.scrollTop <= 2; $('cDown').disabled = l.scrollTop >= l.scrollHeight - l.clientHeight - 2; }
+  function carRefresh(rr, ron, msg){
+    mTxt('cName', rr ? rr.name : (radio.loading ? 'Buscando rádios…' : 'Sem rádios'));
+    var stt = msg ? msg : !ron ? 'TOQUE PARA OUVIR' : radio.state === 'playing' ? 'AO VIVO' : radio.state === 'loading' ? 'SINTONIZANDO…' : radio.state === 'error' ? 'SEM SINAL' : 'PARADA';
+    mTxt('cStat', stt); $('cStat').className = (ron && (radio.state === 'playing' || radio.state === 'loading') && !msg) ? '' : (ron && radio.state === 'error') ? 'warn' : 'idle';
+    var pl = !!(ron && (radio.state === 'playing' || radio.state === 'loading'));
+    if(car.pl !== pl){ car.pl = pl; $('cPlay').querySelector('.ic').innerHTML = pl ? IC.pause : IC.play; mTxt('cPlayL', pl ? 'PAUSAR' : 'OUVIR'); }
+    var sg = radio.list.length + '|' + radio.loading, l = $('cList');
+    if(sg !== car.sig){
+      car.sig = sg; car.idx = -2;
+      l.innerHTML = radio.list.map(function(x, i){
+        var inf = x.codec ? x.codec.toUpperCase() + (x.bitrate ? ' ' + x.bitrate + 'K' : '') : '';
+        return '<button type="button" class="cbtn" role="option" data-i="' + i + '"><b>' + esc(x.name) + '</b>' + (inf ? '<small>' + esc(inf) + '</small>' : '') + '</button>';
+      }).join('');
+    }
+    if(radio.idx !== car.idx){
+      var rows = l.querySelectorAll('.cbtn');
+      for(var q = 0; q < rows.length; q++){ rows[q].classList.toggle('cur', q === radio.idx); rows[q].setAttribute('aria-selected', q === radio.idx ? 'true' : 'false'); }
+      var cr = rows[radio.idx];
+      if(cr){ var top = cr.offsetTop - (l.clientHeight - cr.offsetHeight) / 2; l.scrollTo({top: Math.max(0, top), behavior: car.idx === -2 ? 'auto' : 'smooth'}); }
+      car.idx = radio.idx;
+    }
+    var v = muted ? 0 : volume;
+    if(car.vol !== v){ car.vol = v; var vr = $('cVolR'); if(document.activeElement !== vr) vr.value = v; vr.style.setProperty('--p', v + '%'); mTxt('cVolV', v + '%'); }
+    carArrows();
+  }
+  function mTapeReveal(){           // deixa a faixa atual como a primeira linha visível da lista, logo abaixo da área fixa
+    var mb = $('mbody'), fx = document.querySelector('#mbTape .mfix'), row = document.querySelector('#mTapeList .mrow.cur'), pad = $('mTapePad');
+    if(!mb || !fx || !pad || !fx.offsetHeight) return;
+    mc.tapeScroll = false;
+    if(!row){ pad.style.height = '0'; return; }
+    pad.style.height = Math.max(0, mb.clientHeight - fx.offsetHeight - (row.offsetHeight || 46) - 8) + 'px';      // espaço no fim: qualquer faixa pode subir até o topo
+    var d = row.getBoundingClientRect().top - fx.getBoundingClientRect().bottom - 2;
+    if(Math.abs(d) > 1) mb.scrollBy({top: d, behavior: mc.tapeEnter ? 'auto' : 'smooth'});
+    mc.tapeEnter = false;
+  }
   function mobRefresh(){
     if(!isPortrait() || detail.hidden || !$('mbody')) return;
     var now = performance.now(), a = PA();
@@ -3777,14 +3901,18 @@
     } else if(mview === 'tape'){
       var ns = tape.segs.length;
       mTxt('mTapeCnt', (rec.on ? '● ' : '') + fmt(tape.pos));
-      mTxt('mTapeSub', msg ? msg : (adVis() && mode === 'tape') ? '(Publicidade)' : (ns ? ns + (ns === 1 ? ' faixa' : ' faixas') + ' · ' + (tapeEst() ? '~' : '') + fmt(tapeLen()) : 'Fita vazia') + ' de ' + fmt(TAPE_CAP) + (rec.on ? ' · gravando' : mode === 'tape' && deck === 'play' ? ' · tocando' : ''));
+      mTxt('mTapeClk', new Date().toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'}));      // hora atual, canto superior esquerdo
+      var tcs = tapeCur(), tcg = tcs >= 0 ? tape.segs[tcs] : null, tinfo = tcg ? [tcg.album, tcg.artist, tcg.title].filter(Boolean).join(' · ') : '';   // disco · artista · música da faixa atual
+      mTxt('mTapeSub', msg ? msg : (adVis() && mode === 'tape') ? '(Publicidade)' : tinfo ? tinfo : (ns ? ns + (ns === 1 ? ' faixa' : ' faixas') + ' · ' + (tapeEst() ? '~' : '') + fmt(tapeLen()) : 'Fita vazia') + ' de ' + fmt(TAPE_CAP) + (rec.on ? ' · gravando' : mode === 'tape' && deck === 'play' ? ' · tocando' : ''));
       var run = deck === 'play' || rec.on;
       var on = {mtRec: rec.on, mtPlay: run, mtFf: deck === 'ff', mtRew: deck === 'rew', mtStop: false, mtPause: run && !ytPlay && powered};
       for(var id in on) $(id).classList.toggle('on', !!on[id]);
       $('mtRec').classList.toggle('blink', rec.on && !ytPlay);
       var lv = $('mtLvl'); if(document.activeElement !== lv && mc.lvl !== recLevel){ mc.lvl = recLevel; lv.value = recLevel; lv.style.setProperty('--p', recLevel + '%'); mTxt('mtLvlOut', String(recLevel)); }
       var sg = ns + '|' + tapeCur() + '|' + Math.floor(tapeLen()) + '|' + tape.segs.filter(function(g){ return g.est; }).length;
+      if(mc.tapeCurIdx !== tapeCur() || mc.tapeNs !== ns){ mc.tapeCurIdx = tapeCur(); mc.tapeNs = ns; mc.tapeScroll = true; }      // trocou de faixa / entrou faixa nova: reposiciona a lista
       if(sg !== mc.sigTape){ mc.sigTape = sg; mRows($('mTapeList'), tape.segs.map(function(g){ return [g.title + (g.artist ? ' — ' + g.artist : ''), (g.est ? '~' : '') + fmt(g.dur)]; }), tapeCur()); }
+      if(mc.tapeScroll) mTapeReveal();
     } else if(mview === 'radio'){
       var rr = radio.list[radio.idx], ron = mode === 'radio';
       mTxt('mRName', rr ? rr.name : (radio.loading ? 'Buscando rádios…' : 'Sem rádios'));
@@ -3799,11 +3927,12 @@
         if(mc.ridx !== -1 && rows[radio.idx] && rows[radio.idx].scrollIntoView) rows[radio.idx].scrollIntoView({block: 'nearest'});
         mc.ridx = radio.idx;
       }
+      if(car.on) carRefresh(rr, ron, msg);
     }
   }
 
   /* ----- botões ----- */
-  var MK_EQUIP = /^(mtRew|mtPlay|mtFf|mtRec|mtStop|mtPause)$/, MB_EQUIP = /^(mPlay|mPrev|mNext|mAlbPrev|mAlbNext|mRPrev|mRNext|mRPlay)$/;
+  var MK_EQUIP = /^(mtRew|mtPlay|mtFf|mtRec|mtStop|mtPause)$/, MB_EQUIP = /^(cmPrev|cmNext|cPlay|mPlay|mPrev|mNext|mAlbPrev|mAlbNext|mRPrev|mRNext|mRPlay)$/;
   function mTap(id, fn){ $(id).addEventListener('click', function(e){ playClick(MK_EQUIP.test(id) ? 'key' : MB_EQUIP.test(id) ? 'btn' : 'ui'); fn(e); mobRefresh(); }); }
   mTap('mBack', function(){ minimizeDetail(); });
   mTap('mMenu', function(){ mSheetOpen(); });
@@ -3836,6 +3965,18 @@
   $('mtLvl').addEventListener('input', function(e){ setRecLevel(+e.target.value); mc.lvl = recLevel; e.target.style.setProperty('--p', recLevel + '%'); mTxt('mtLvlOut', String(recLevel)); });
   $('mTapeList').addEventListener('click', function(e){ var b = e.target.closest ? e.target.closest('.mrow') : null; if(b){ playClick('ui'); tapeJump(+b.getAttribute('data-i')); mobRefresh(); } });
   // rádio
+  carInit();
+  $('cEnter').addEventListener('click', function(){ playClick('ui'); carOpen(); });
+  $('cExit').addEventListener('click', function(){ playClick('ui'); carClose(); });
+  mTap('cmPrev', function(){ if(!powered) return; if(mode !== 'radio') setSource('radio'); else radioStep(-1); });
+  mTap('cmNext', function(){ if(!powered) return; if(mode !== 'radio') setSource('radio'); else radioStep(1); });
+  mTap('cPlay', function(){ if(!powered) return; if(mode !== 'radio') setSource('radio'); else radioToggle(); });
+  $('cList').addEventListener('click', function(e){ var b = e.target.closest ? e.target.closest('.cbtn') : null; if(b && powered){ playClick('ui'); var ri = +b.getAttribute('data-i'); radio.idx = ri; if(mode !== 'radio') setSource('radio'); else radioTune(ri); mobRefresh(); } });
+  $('cList').addEventListener('scroll', carArrows, {passive: true});
+  function carPage(d){ var l = $('cList'); l.scrollBy({top: d * Math.max(120, l.clientHeight - 96), behavior: 'smooth'}); }
+  $('cUp').addEventListener('click', function(){ playClick('ui'); carPage(-1); });
+  $('cDown').addEventListener('click', function(){ playClick('ui'); carPage(1); });
+  $('cVolR').addEventListener('input', function(e){ setVol(+e.target.value); mc.vol = -1; car.vol = -1; });
   mTap('mRPrev', function(){ if(!powered) return; if(mode !== 'radio') setSource('radio'); else radioStep(-1); });
   mTap('mRNext', function(){ if(!powered) return; if(mode !== 'radio') setSource('radio'); else radioStep(1); });
   mTap('mRPlay', function(){ if(!powered) return; if(mode !== 'radio') setSource('radio'); else radioToggle(); });
