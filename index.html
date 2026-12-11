@@ -521,7 +521,7 @@
   .ctab.on{background:linear-gradient(#1c130b,#130d07);box-shadow:inset 0 -3px 0 currentColor}
   .car-tabs.mini .ctab{min-height:42px;font-size:12.5px;letter-spacing:.1em}
   .car-tabs.mini .ctab .ic svg{width:22px;height:22px}
-  .car-disp{flex:none;border:1.5px solid rgba(255,196,110,.7);border-radius:14px;padding:12px 10px 10px;text-align:center;background:linear-gradient(#1b120a,#0e0905);box-shadow:inset 0 0 14px rgba(0,0,0,.7),0 0 16px rgba(255,170,60,.18)}
+  .car-disp{position:relative;flex:none;border:1.5px solid rgba(255,196,110,.7);border-radius:14px;padding:12px 10px 10px;text-align:center;background:linear-gradient(#1b120a,#0e0905);box-shadow:inset 0 0 14px rgba(0,0,0,.7),0 0 16px rgba(255,170,60,.18)}
   .car-disp b{display:block;overflow:hidden;white-space:nowrap;font-size:29px;line-height:1.2;font-weight:800;color:#fff1cf}
   .car-live{display:flex;align-items:center;gap:12px;margin-top:6px}
   .car-live i{flex:1;height:3px;border-radius:2px;background:linear-gradient(90deg,transparent,#2aa5f5)}
@@ -541,17 +541,20 @@
   .car-main{flex:1;min-height:0;display:flex;gap:10px}
   .car-list{flex:1;min-width:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:3px 0 6px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
   .car-list::-webkit-scrollbar{display:none}
+  .crow{flex:none;display:flex;gap:8px;align-items:stretch}
+  .crow .cbtn{flex:1;min-width:0}
+  .car-arrows{flex:none;width:74px;display:flex;flex-direction:column;gap:10px;padding:3px 0 6px}
+  .car-arrows button{flex:1;display:grid;place-items:center;padding:0;border-radius:14px;border:1.5px solid rgba(184,146,79,.55);background:linear-gradient(#3a2a1a,#231710);color:#ffd58a;box-shadow:0 3px 8px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,225,170,.12);-webkit-tap-highlight-color:transparent}
+  .car-arrows button svg{width:46px;height:46px;display:block}
+  .car-arrows button:active{filter:brightness(1.25)}
+  .car-arrows button:disabled{opacity:.28}
+  .cpad{flex:none}
   .cbtn{flex:none;width:100%;min-height:82px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px 12px;border-radius:14px;border:1.5px solid rgba(184,146,79,.55);background:linear-gradient(#3a2a1a,#231710);color:#f6e6c4;box-shadow:0 3px 8px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,225,170,.12);-webkit-tap-highlight-color:transparent}
   .cbtn b{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:24px;line-height:1.15;font-weight:700}
   .cbtn small{font-size:15px;color:#c9b38a}
   .cbtn.cur{border-color:#38b6ff;color:#fff;background:linear-gradient(#123556,#0a1e33);box-shadow:0 0 16px rgba(56,182,255,.55),inset 0 0 0 1px rgba(130,205,255,.4)}
   .cbtn.cur small{color:#8fd4ff}
   .cbtn:active{transform:scale(.985);filter:brightness(1.12)}
-  .car-arrows{flex:none;width:68px;display:flex;flex-direction:column;gap:10px;padding:3px 0 6px}
-  .car-arrows button{flex:1;display:grid;place-items:center;padding:0;border-radius:14px;border:1.5px solid rgba(184,146,79,.55);background:linear-gradient(#3a2a1a,#231710);color:#ffd58a;box-shadow:0 3px 8px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,225,170,.12);-webkit-tap-highlight-color:transparent}
-  .car-arrows button svg{width:42px;height:42px;display:block}
-  .car-arrows button:active{filter:brightness(1.2)}
-  .car-arrows button:disabled{opacity:.3}
   .car-vol{flex:none;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:1.5px solid rgba(184,146,79,.45);background:linear-gradient(#1b120a,#110b06);color:#d9bf8a}
   .car-vol .ic svg{width:30px;height:30px;display:block}
   .car-vol b{min-width:3em;text-align:right;font-size:17px}
@@ -1166,7 +1169,7 @@
       <button class="ctab rad" id="cExit" type="button" aria-label="Voltar ao rádio"><span class="ic" data-ic="radio"></span>RÁDIO</button>
       <span class="ctab cmd on" aria-current="true"><span class="ic" data-ic="car"></span>MODO CARRO</span>
     </div>
-    <div class="car-disp"><b id="cName">—</b><div class="car-live"><i></i><span id="cStat">AO VIVO</span><i></i></div></div>
+    <div class="car-disp"><b id="cName">—</b><div class="car-live"><i></i><span id="cStat">AO VIVO</span><i></i></div><span class="mled" aria-hidden="true"></span></div>
     <div class="car-ctl">
       <button class="cc" id="cmPrev" type="button" aria-label="Rádio anterior"><span class="ring"><span class="ic" data-ic="rew"></span></span><small>ANTERIOR</small></button>
       <button class="cc big" id="cPlay" type="button" aria-label="Tocar ou pausar"><span class="ring"><span class="ic"></span></span><small id="cPlayL">OUVIR</small></button>
@@ -1175,8 +1178,8 @@
     <div class="car-main">
       <div class="car-list" id="cList" role="listbox" aria-label="Rádios"></div>
       <div class="car-arrows">
-        <button id="cUp" type="button" aria-label="Subir na lista"><span class="ic" data-ic="up"></span></button>
-        <button id="cDown" type="button" aria-label="Descer na lista"><span class="ic" data-ic="down"></span></button>
+        <button id="cUp" type="button" aria-label="Subir a rádio selecionada na lista"><span class="ic" data-ic="up"></span></button>
+        <button id="cDown" type="button" aria-label="Descer a rádio selecionada na lista"><span class="ic" data-ic="down"></span></button>
       </div>
     </div>
     <div class="car-vol"><span class="ic" data-ic="vol"></span><input class="mrange" id="cVolR" type="range" min="0" max="100" value="80" aria-label="Volume"><b id="cVolV">80%</b></div>
@@ -2548,6 +2551,16 @@
       });
     });
   }
+  function radioKey(x){ return x.uuid || x.url || x.name; }
+  function radioMove(i, d){           // muda a ordem da lista (Modo Carro) e guarda
+    var L = radio.list, j = i + d;
+    if(i < 0 || j < 0 || i >= L.length || j >= L.length) return false;
+    var t = L[i]; L[i] = L[j]; L[j] = t;
+    if(radio.idx === i) radio.idx = j; else if(radio.idx === j) radio.idx = i;
+    radio.ver = (radio.ver || 0) + 1; lcdSig = '';
+    try{ localStorage.setItem('gaveta:radioorder', JSON.stringify(L.map(radioKey))); }catch(e){}
+    hifiRefresh(); return true;
+  }
   function radioApply(r, failed){
     var list = RADIOS_FIXAS.map(function(f){ return {name: f.name, url: f.url, uuid: '', codec: '', bitrate: 0}; });
     if(r && r.list.length){ list = list.concat(r.list); radio.base = r.base; }
@@ -2555,6 +2568,11 @@
       list = list.concat(RADIO_FALLBACK);
       note(r ? 'Nenhuma rádio do RS encontrada no diretório. Mostrando rádios de exemplo.' : 'Sem acesso ao diretório de rádios. Mostrando rádios de exemplo.');
     }
+    try{     // ordem escolhida pelo usuário no Modo Carro
+      var ord = JSON.parse(localStorage.getItem('gaveta:radioorder') || '[]');
+      if(ord.length){ var pos = {}; ord.forEach(function(k, n){ pos[k] = n; });
+        list = list.map(function(x, n){ return {x: x, n: n}; }).sort(function(a, b){ var pa = pos[radioKey(a.x)], pb = pos[radioKey(b.x)]; pa = pa === undefined ? 1e6 + a.n : pa; pb = pb === undefined ? 1e6 + b.n : pb; return pa - pb; }).map(function(o){ return o.x; }); }
+    }catch(e){}
     radio.list = list; radio.loaded = true; radio.loading = false;
     try{ var last = localStorage.getItem('gaveta:radio'); if(last) for(var i = 0; i < list.length; i++) if(list[i].name === last){ radio.idx = i; break; } }catch(e){}
     lcdSig = '';
@@ -3828,38 +3846,50 @@
   }
 
   /* ===== MODO CARRO (rádio): uma emissora por botão, largura total, setas ao lado ===== */
-  var car = {on: false, sig: '', idx: -2, pl: null, vol: -1, ready: false};
+  var car = {on: false, sig: '', key: null, pl: null, vol: -1, ready: false};
   function carInit(){
     if(car.ready) return; car.ready = true;
     document.querySelectorAll('#carMode [data-ic], #mbRadio [data-ic]').forEach(function(e){ e.innerHTML = IC[e.getAttribute('data-ic')] || ''; });
   }
-  function carOpen(){ if(!isPortrait() || mview !== 'radio') return; carInit(); car.on = true; car.sig = ''; car.idx = -2; car.pl = null; car.vol = -1; $('carMode').hidden = false; mobRefresh(); }
+  function carOpen(){ if(!isPortrait() || mview !== 'radio') return; carInit(); car.on = true; car.sig = ''; car.key = null; car.pl = null; car.vol = -1; $('carMode').hidden = false; mobRefresh(); }
   function carClose(){ car.on = false; $('carMode').hidden = true; }
-  function carArrows(){ var l = $('cList'); $('cUp').disabled = l.scrollTop <= 2; $('cDown').disabled = l.scrollTop >= l.scrollHeight - l.clientHeight - 2; }
+  function carScrollSel(beh){        // a rádio selecionada vira a primeira linha visível
+    var l = $('cList'), cr = l.querySelectorAll('.crow')[radio.idx];
+    if(cr) l.scrollTo({top: Math.max(0, l.scrollTop + cr.getBoundingClientRect().top - l.getBoundingClientRect().top - 3), behavior: beh});
+  }
+  function carMoveSel(d){            // ▲ / ▼: desloca a rádio selecionada na ordem da lista
+    if(!radioMove(radio.idx, d)) return;
+    playClick('ui'); mobRefresh(); carScrollSel('auto');
+  }
   function carRefresh(rr, ron, msg){
     mTxt('cName', rr ? rr.name : (radio.loading ? 'Buscando rádios…' : 'Sem rádios'));
     var stt = msg ? msg : !ron ? 'TOQUE PARA OUVIR' : radio.state === 'playing' ? 'AO VIVO' : radio.state === 'loading' ? 'SINTONIZANDO…' : radio.state === 'error' ? 'SEM SINAL' : 'PARADA';
     mTxt('cStat', stt); $('cStat').className = (ron && (radio.state === 'playing' || radio.state === 'loading') && !msg) ? '' : (ron && radio.state === 'error') ? 'warn' : 'idle';
     var pl = !!(ron && (radio.state === 'playing' || radio.state === 'loading'));
     if(car.pl !== pl){ car.pl = pl; $('cPlay').querySelector('.ic').innerHTML = pl ? IC.pause : IC.play; mTxt('cPlayL', pl ? 'PAUSAR' : 'OUVIR'); }
-    var sg = radio.list.length + '|' + radio.loading, l = $('cList');
-    if(sg !== car.sig){
-      car.sig = sg; car.idx = -2;
+    var n = radio.list.length, sg = n + '|' + radio.loading + '|' + (radio.ver || 0), l = $('cList');
+    if(sg !== car.sig){            // (re)desenha: cada rádio = botão de largura total + ▲▼ ao lado (sobe / desce a rádio na ordem)
+      car.sig = sg; var keep = l.scrollTop;
       l.innerHTML = radio.list.map(function(x, i){
-        var inf = x.codec ? x.codec.toUpperCase() + (x.bitrate ? ' ' + x.bitrate + 'K' : '') : '';
-        return '<button type="button" class="cbtn" role="option" data-i="' + i + '"><b>' + esc(x.name) + '</b>' + (inf ? '<small>' + esc(inf) + '</small>' : '') + '</button>';
-      }).join('');
+        var inf = x.codec ? x.codec.toUpperCase() + (x.bitrate ? ' ' + x.bitrate + 'K' : '') : '', nm = esc(x.name);
+        return '<div class="crow" data-i="' + i + '"><button type="button" class="cbtn" role="option" data-i="' + i + '"><b>' + nm + '</b>' + (inf ? '<small>' + esc(inf) + '</small>' : '') + '</button></div>';
+      }).join('') + '<div class="cpad" id="cPad"></div>';
+      l.scrollTop = keep;
     }
-    if(radio.idx !== car.idx){
-      var rows = l.querySelectorAll('.cbtn');
-      for(var q = 0; q < rows.length; q++){ rows[q].classList.toggle('cur', q === radio.idx); rows[q].setAttribute('aria-selected', q === radio.idx ? 'true' : 'false'); }
-      var cr = rows[radio.idx];
-      if(cr){ var top = cr.offsetTop - (l.clientHeight - cr.offsetHeight) / 2; l.scrollTo({top: Math.max(0, top), behavior: car.idx === -2 ? 'auto' : 'smooth'}); }
-      car.idx = radio.idx;
+    var rows = l.querySelectorAll('.crow'), rh = rows[0] ? rows[0].offsetHeight : 0;
+    $('cPad').style.height = Math.max(0, l.clientHeight - rh - 6) + 'px';          // espaço no fim: qualquer rádio pode subir até o topo
+    for(var q = 0; q < rows.length; q++){
+      var on = q === radio.idx;
+      if(rows[q].classList.contains('cur') !== on){ rows[q].classList.toggle('cur', on); rows[q].firstChild.classList.toggle('cur', on); rows[q].firstChild.setAttribute('aria-selected', on ? 'true' : 'false'); }
     }
+    var key = rr ? radioKey(rr) : '';
+    if(key !== car.key){            // trocou a rádio selecionada: ela passa a ser a primeira linha visível
+      var first = car.key === null;
+      car.key = key; carScrollSel(first ? 'auto' : 'smooth');
+    }
+    $('cUp').disabled = radio.idx <= 0; $('cDown').disabled = radio.idx < 0 || radio.idx >= n - 1;
     var v = muted ? 0 : volume;
     if(car.vol !== v){ car.vol = v; var vr = $('cVolR'); if(document.activeElement !== vr) vr.value = v; vr.style.setProperty('--p', v + '%'); mTxt('cVolV', v + '%'); }
-    carArrows();
   }
   function mTapeReveal(){           // deixa a faixa atual como a primeira linha visível da lista, logo abaixo da área fixa
     var mb = $('mbody'), fx = document.querySelector('#mbTape .mfix'), row = document.querySelector('#mTapeList .mrow.cur'), pad = $('mTapePad');
@@ -3919,7 +3949,7 @@
       var stt = !ron ? 'TOQUE PARA OUVIR' : radio.state === 'playing' ? 'AO VIVO' : radio.state === 'loading' ? 'SINTONIZANDO…' : radio.state === 'error' ? 'SEM SINAL' : 'PARADA';
       mTxt('mRInfo', msg ? msg : stt + (rr && rr.codec ? ' · ' + rr.codec.toUpperCase() + (rr.bitrate ? ' ' + rr.bitrate + 'K' : '') : ''));
       mIcon('mRPlay', (ron && (radio.state === 'playing' || radio.state === 'loading')) ? 'pause' : 'play');
-      var sr = radio.list.length + '|' + radio.loading;
+      var sr = radio.list.length + '|' + radio.loading + '|' + (radio.ver || 0);
       if(sr !== mc.sigR){ mc.sigR = sr; mc.ridx = -1; mRows($('mRList'), radio.list.map(function(x){ return [x.name, x.codec ? x.codec.toUpperCase() + (x.bitrate ? ' ' + x.bitrate + 'K' : '') : '']; }), radio.idx); }
       if(radio.idx !== mc.ridx){
         var rows = $('mRList').querySelectorAll('.mrow');
@@ -3971,11 +4001,13 @@
   mTap('cmPrev', function(){ if(!powered) return; if(mode !== 'radio') setSource('radio'); else radioStep(-1); });
   mTap('cmNext', function(){ if(!powered) return; if(mode !== 'radio') setSource('radio'); else radioStep(1); });
   mTap('cPlay', function(){ if(!powered) return; if(mode !== 'radio') setSource('radio'); else radioToggle(); });
-  $('cList').addEventListener('click', function(e){ var b = e.target.closest ? e.target.closest('.cbtn') : null; if(b && powered){ playClick('ui'); var ri = +b.getAttribute('data-i'); radio.idx = ri; if(mode !== 'radio') setSource('radio'); else radioTune(ri); mobRefresh(); } });
-  $('cList').addEventListener('scroll', carArrows, {passive: true});
-  function carPage(d){ var l = $('cList'); l.scrollBy({top: d * Math.max(120, l.clientHeight - 96), behavior: 'smooth'}); }
-  $('cUp').addEventListener('click', function(){ playClick('ui'); carPage(-1); });
-  $('cDown').addEventListener('click', function(){ playClick('ui'); carPage(1); });
+  $('cList').addEventListener('click', function(e){
+    var t = e.target.closest ? e.target.closest('button') : null; if(!t) return;
+    var i = +t.getAttribute('data-i');
+    if(t.classList.contains('cbtn')){ if(!powered) return; playClick('ui'); radio.idx = i; if(mode !== 'radio') setSource('radio'); else radioTune(i); mobRefresh(); return; }
+    });
+  $('cUp').addEventListener('click', function(){ carMoveSel(-1); });
+  $('cDown').addEventListener('click', function(){ carMoveSel(1); });
   $('cVolR').addEventListener('input', function(e){ setVol(+e.target.value); mc.vol = -1; car.vol = -1; });
   mTap('mRPrev', function(){ if(!powered) return; if(mode !== 'radio') setSource('radio'); else radioStep(-1); });
   mTap('mRNext', function(){ if(!powered) return; if(mode !== 'radio') setSource('radio'); else radioStep(1); });
