@@ -543,11 +543,18 @@
   .car-list::-webkit-scrollbar{display:none}
   .crow{flex:none;display:flex;gap:8px;align-items:stretch}
   .crow .cbtn{flex:1;min-width:0}
-  .car-arrows{flex:none;width:74px;display:flex;flex-direction:column;gap:10px;padding:3px 0 6px}
-  .car-arrows button{flex:1;display:grid;place-items:center;padding:0;border-radius:14px;border:1.5px solid rgba(184,146,79,.55);background:linear-gradient(#3a2a1a,#231710);color:#ffd58a;box-shadow:0 3px 8px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,225,170,.12);-webkit-tap-highlight-color:transparent}
-  .car-arrows button svg{width:46px;height:46px;display:block}
-  .car-arrows button:active{filter:brightness(1.25)}
+  .car-side{flex:none;width:74px;display:flex;flex-direction:column;justify-content:space-between;padding:3px 0 6px}
+  .car-arrows{display:flex;flex-direction:column;gap:10px}
+  .car-arrows button,.cshuf{display:grid;place-items:center;padding:0;border-radius:14px;border:1.5px solid rgba(184,146,79,.55);background:linear-gradient(#3a2a1a,#231710);color:#ffd58a;box-shadow:0 3px 8px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,225,170,.12);-webkit-tap-highlight-color:transparent}
+  .car-arrows button{height:104px}
+  .car-arrows button svg{width:38px;height:38px;display:block}
+  .car-arrows button:active,.cshuf:active{filter:brightness(1.25)}
   .car-arrows button:disabled{opacity:.28}
+  .cshuf{height:98px;align-content:center;justify-items:center;gap:3px}
+  .cshuf svg{width:34px;height:34px;display:block}
+  .cshuf small{font:800 10.5px/1 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:.08em}
+  .cshuf em{font:700 14px/1 ui-monospace,monospace;font-style:normal;min-height:14px;color:#bfe6ff}
+  .cshuf.on{border-color:#38b6ff;color:#cfeaff;background:linear-gradient(#123556,#0a1e33);box-shadow:0 0 14px rgba(56,182,255,.55),inset 0 0 0 1px rgba(130,205,255,.35)}
   .cpad{flex:none}
   .cbtn{flex:none;width:100%;min-height:82px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px 12px;border-radius:14px;border:1.5px solid rgba(184,146,79,.55);background:linear-gradient(#3a2a1a,#231710);color:#f6e6c4;box-shadow:0 3px 8px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,225,170,.12);-webkit-tap-highlight-color:transparent}
   .cbtn b{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:24px;line-height:1.15;font-weight:700}
@@ -1177,9 +1184,12 @@
     </div>
     <div class="car-main">
       <div class="car-list" id="cList" role="listbox" aria-label="Rádios"></div>
-      <div class="car-arrows">
-        <button id="cUp" type="button" aria-label="Subir a rádio selecionada na lista"><span class="ic" data-ic="up"></span></button>
-        <button id="cDown" type="button" aria-label="Descer a rádio selecionada na lista"><span class="ic" data-ic="down"></span></button>
+      <div class="car-side">
+        <button class="cshuf" id="cShuf" type="button" aria-pressed="false" aria-label="Sorteio: toca uma rádio aleatória e troca a cada 1 minuto"><span class="ic" data-ic="dice"></span><small>SORTEIO</small><em id="cShufT"></em></button>
+        <div class="car-arrows">
+          <button id="cUp" type="button" aria-label="Subir a rádio selecionada na lista"><span class="ic" data-ic="up"></span></button>
+          <button id="cDown" type="button" aria-label="Descer a rádio selecionada na lista"><span class="ic" data-ic="down"></span></button>
+        </div>
       </div>
     </div>
     <div class="car-vol"><span class="ic" data-ic="vol"></span><input class="mrange" id="cVolR" type="range" min="0" max="100" value="80" aria-label="Volume"><b id="cVolV">80%</b></div>
@@ -3846,13 +3856,35 @@
   }
 
   /* ===== MODO CARRO (rádio): uma emissora por botão, largura total, setas ao lado ===== */
-  var car = {on: false, sig: '', key: null, pl: null, vol: -1, ready: false};
+  var car = {on: false, sig: '', key: null, pl: null, vol: -1, ready: false, shuf: false, shufT: 0, shufLeft: 60, shufErr: 0};
   function carInit(){
     if(car.ready) return; car.ready = true;
     document.querySelectorAll('#carMode [data-ic], #mbRadio [data-ic]').forEach(function(e){ e.innerHTML = IC[e.getAttribute('data-ic')] || ''; });
   }
   function carOpen(){ if(!isPortrait() || mview !== 'radio') return; carInit(); car.on = true; car.sig = ''; car.key = null; car.pl = null; car.vol = -1; $('carMode').hidden = false; mobRefresh(); }
-  function carClose(){ car.on = false; $('carMode').hidden = true; }
+  function carClose(){ car.on = false; carShufStop(); $('carMode').hidden = true; }
+  /* SORTEIO: toca uma rádio aleatória por 1 minuto e troca; desligado, a rádio atual segue tocando sem mudar */
+  function carShufStop(){ car.shuf = false; if(car.shufT){ clearInterval(car.shufT); car.shufT = 0; } }
+  function carShufPick(){
+    var n = radio.list.length; if(n < 2) return;
+    var j; do{ j = Math.floor(Math.random() * n); }while(j === radio.idx);        // nunca repete a que já está tocando
+    radio.idx = j; car.shufLeft = 60; car.shufErr = 0;
+    if(mode !== 'radio') setSource('radio'); else radioTune(j);
+  }
+  function carShufToggle(){
+    if(car.shuf){ carShufStop(); mobRefresh(); return; }
+    if(!powered || radio.list.length < 2) return;
+    car.shuf = true; carShufPick();
+    car.shufT = setInterval(function(){
+      if(!car.on){ carShufStop(); return; }
+      if(mode === 'radio'){
+        if(radio.state === 'playing'){ car.shufErr = 0; if(--car.shufLeft <= 0) carShufPick(); }          // a contagem só anda com a rádio tocando
+        else if(radio.state === 'error' && ++car.shufErr >= 3) carShufPick();                              // rádio sem sinal: pula para outra
+      }
+      mobRefresh();
+    }, 1000);
+    mobRefresh();
+  }
   function carScrollSel(beh){        // a rádio selecionada vira a primeira linha visível
     var l = $('cList'), cr = l.querySelectorAll('.crow')[radio.idx];
     if(cr) l.scrollTo({top: Math.max(0, l.scrollTop + cr.getBoundingClientRect().top - l.getBoundingClientRect().top - 3), behavior: beh});
@@ -3887,6 +3919,8 @@
       var first = car.key === null;
       car.key = key; carScrollSel(first ? 'auto' : 'smooth');
     }
+    $('cShuf').classList.toggle('on', car.shuf); $('cShuf').setAttribute('aria-pressed', car.shuf ? 'true' : 'false');
+    mTxt('cShufT', car.shuf ? Math.floor(car.shufLeft / 60) + ':' + ('0' + car.shufLeft % 60).slice(-2) : '');
     $('cUp').disabled = radio.idx <= 0; $('cDown').disabled = radio.idx < 0 || radio.idx >= n - 1;
     var v = muted ? 0 : volume;
     if(car.vol !== v){ car.vol = v; var vr = $('cVolR'); if(document.activeElement !== vr) vr.value = v; vr.style.setProperty('--p', v + '%'); mTxt('cVolV', v + '%'); }
@@ -3998,14 +4032,15 @@
   carInit();
   $('cEnter').addEventListener('click', function(){ playClick('ui'); carOpen(); });
   $('cExit').addEventListener('click', function(){ playClick('ui'); carClose(); });
-  mTap('cmPrev', function(){ if(!powered) return; if(mode !== 'radio') setSource('radio'); else radioStep(-1); });
-  mTap('cmNext', function(){ if(!powered) return; if(mode !== 'radio') setSource('radio'); else radioStep(1); });
+  mTap('cmPrev', function(){ if(!powered) return; carShufStop(); if(mode !== 'radio') setSource('radio'); else radioStep(-1); });
+  mTap('cmNext', function(){ if(!powered) return; carShufStop(); if(mode !== 'radio') setSource('radio'); else radioStep(1); });
   mTap('cPlay', function(){ if(!powered) return; if(mode !== 'radio') setSource('radio'); else radioToggle(); });
   $('cList').addEventListener('click', function(e){
     var t = e.target.closest ? e.target.closest('button') : null; if(!t) return;
     var i = +t.getAttribute('data-i');
-    if(t.classList.contains('cbtn')){ if(!powered) return; playClick('ui'); radio.idx = i; if(mode !== 'radio') setSource('radio'); else radioTune(i); mobRefresh(); return; }
+    if(t.classList.contains('cbtn')){ if(!powered) return; carShufStop(); playClick('ui'); radio.idx = i; if(mode !== 'radio') setSource('radio'); else radioTune(i); mobRefresh(); return; }
     });
+  $('cShuf').addEventListener('click', function(){ playClick('ui'); carShufToggle(); });
   $('cUp').addEventListener('click', function(){ carMoveSel(-1); });
   $('cDown').addEventListener('click', function(){ carMoveSel(1); });
   $('cVolR').addEventListener('input', function(e){ setVol(+e.target.value); mc.vol = -1; car.vol = -1; });
