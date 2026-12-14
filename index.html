@@ -563,31 +563,23 @@
   .cbtn.cur small{color:#8fd4ff}
   .cbtn:active{transform:scale(.985);filter:brightness(1.12)}
   /* painel do motorista = outro site, incorporado (iframe); o rádio não participa dele */
-  .car-pbar{flex:none}
-  .cpb{width:100%;display:flex;align-items:center;gap:12px;padding:10px 14px;min-height:64px;border-radius:14px;border:1.5px solid rgba(184,146,79,.5);background:linear-gradient(#1b120a,#110b06);color:#e7b866;text-align:left;-webkit-tap-highlight-color:transparent}
-  .cpb .ic svg{width:30px;height:30px;display:block}
-  .cpb .cpgo svg{width:22px;height:22px}
-  .cpb .cpt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
-  .cpb b{font:800 16px/1.1 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:.14em}
-  .cpb small{font-size:12px;color:#b99f70;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .cpb:active{filter:brightness(1.2)}
   .car-panel{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;background:#0c0805}
   .car-panel[hidden]{display:none}
   .car-panel.bg{visibility:hidden;pointer-events:none}
-  .cp-head{flex:none;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px;border-bottom:1px solid rgba(184,146,79,.35);background:#110b06}
-  .cp-back{display:flex;align-items:center;gap:6px;min-height:48px;padding:0 14px 0 8px;border-radius:12px;border:1.5px solid rgba(56,182,255,.6);background:#0c1a28;color:#38b6ff;font:800 15px/1 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:.14em}
+  .cp-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(6px + env(safe-area-inset-top,0px)) 10px 6px;border-bottom:1px solid rgba(184,146,79,.35);background:#110b06}
+  .cp-back{display:flex;align-items:center;gap:6px;min-height:42px;padding:0 14px 0 6px;border-radius:12px;border:1.5px solid rgba(56,182,255,.6);background:#0c1a28;color:#38b6ff;font:800 14px/1 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:.14em}
   .cp-back .ic svg{width:24px;height:24px;display:block}
-  .cp-title{flex:1;min-width:0;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 14px/1 'Bricolage Grotesque',system-ui,sans-serif;color:#b99f70}
-  .cp-open{display:grid;place-items:center;width:48px;height:48px;border-radius:12px;border:1.5px solid rgba(184,146,79,.5);color:#e7b866}
+  .cp-open{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;border:1.5px solid rgba(184,146,79,.5);color:#e7b866}
   .cp-open .ic svg{width:24px;height:24px;display:block}
   .cp-frame{flex:1;min-height:0;width:100%;border:0;background:#000}
-  .cp-mini{flex:none;display:flex;align-items:center;gap:10px;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));border-top:1px solid rgba(184,146,79,.35);background:#110b06}
-  .cpr{flex:none;width:58px;height:58px;display:grid;place-items:center;padding:0;border-radius:50%;border:2px solid #b8924f;background:radial-gradient(circle at 40% 30%,#4a3823,#1b130c 72%);color:#e9d9b6;-webkit-tap-highlight-color:transparent}
-  .cpr.big{width:66px;height:66px;border-color:#ffb347;color:#ffd58a}
-  .cpr svg{width:28px;height:28px;display:block}
-  .cpr.big svg{width:32px;height:32px}
+  .cp-mini{flex:none;display:flex;align-items:center;gap:8px;padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px));border-top:1px solid rgba(184,146,79,.35);background:#110b06}
+  .cpr{flex:none;width:50px;height:50px;display:grid;place-items:center;padding:0;border-radius:50%;border:2px solid #b8924f;background:radial-gradient(circle at 40% 30%,#4a3823,#1b130c 72%);color:#e9d9b6;-webkit-tap-highlight-color:transparent}
+  .cpr.big{width:56px;height:56px;border-color:#ffb347;color:#ffd58a}
+  .cpr svg{width:24px;height:24px;display:block}
+  .cpr.big svg{width:28px;height:28px}
+  .car-panel.full .cp-head,.car-panel.full .cp-mini{display:none}      /* o painel pediu tela cheia: só o mapa */
   .cpr:active{transform:scale(.94)}
-  .cpn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 18px/1.2 'Bricolage Grotesque',system-ui,sans-serif;color:#fff1cf}
+  .cpn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 16px/1.2 'Bricolage Grotesque',system-ui,sans-serif;color:#fff1cf}
   .car-vol{flex:none;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:1.5px solid rgba(184,146,79,.45);background:linear-gradient(#1b120a,#110b06);color:#d9bf8a}
   .car-vol .ic svg{width:30px;height:30px;display:block}
   .car-vol b{min-width:3em;text-align:right;font-size:17px}
@@ -1200,10 +1192,7 @@
   <div class="car" id="carMode" hidden role="region" aria-label="Modo carro">
     <div class="car-tabs">
       <button class="ctab rad" id="cExit" type="button" aria-label="Voltar ao rádio"><span class="ic" data-ic="radio"></span>RÁDIO</button>
-      <span class="ctab cmd on" aria-current="true"><span class="ic" data-ic="car"></span>MODO CARRO</span>
-    </div>
-    <div class="car-pbar">
-      <button class="cpb" id="cPanelBtn" type="button" aria-label="Abrir o painel do motorista (segure para trocar o endereço)"><span class="ic" data-ic="pin"></span><span class="cpt"><b>PAINEL DO MOTORISTA</b><small id="cPanelSub">Toque para configurar o endereço</small></span><span class="ic cpgo" data-ic="chevr"></span></button>
+      <button class="ctab cmd" id="cPanelBtn" type="button" aria-label="Abrir o painel do motorista"><span class="ic" data-ic="pin"></span>PAINEL</button>
     </div>
     <div class="car-disp"><b id="cName">—</b><div class="car-live"><i></i><span id="cStat">AO VIVO</span><i></i></div><span class="mled" aria-hidden="true"></span></div>
     <div class="car-ctl">
@@ -1225,7 +1214,6 @@
     <div class="car-panel" id="carPanel" hidden role="dialog" aria-label="Painel do motorista">
       <div class="cp-head">
         <button class="cp-back" id="cpBack" type="button"><span class="ic" data-ic="chevl"></span>RÁDIO</button>
-        <span class="cp-title" id="cpTitle">Painel</span>
         <a class="cp-open" id="cpOpen" href="#" target="_blank" rel="noopener" aria-label="Abrir o painel em outra aba"><span class="ic" data-ic="out"></span></a>
       </div>
       <div class="cp-mini" id="cpMini">
@@ -3903,44 +3891,32 @@
 
   /* ===== MODO CARRO (rádio): uma emissora por botão, largura total, setas ao lado ===== */
   var car = {on: false, sig: '', key: null, pl: null, vol: -1, ready: false, shuf: false, shufT: 0, shufLeft: 60, shufErr: 0};
-  /* ===== PAINEL DO MOTORISTA: outro site incorporado (iframe). Totalmente independente do som: o rádio não lê nem envia nada para ele. ===== */
-  var PANEL_DEFAULT = '';          // opcional: endereço padrão do painel (https://...). Vazio = pergunta na primeira vez e guarda no aparelho
-  var pnl = {url: '', frame: null, lp: false};
-  try{ pnl.url = localStorage.getItem('gaveta:painelurl') || ''; }catch(e){}
-  function pnlNorm(u){
-    u = (u || '').trim(); if(!u) return '';
-    if(!/^[a-z][a-z0-9+.-]*:/i.test(u)) u = 'https://' + u;
-    if(!/^https:\/\//i.test(u) && !/^http:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(u)) return null;     // só https (localhost liberado para testes)
-    try{ return new URL(u).href; }catch(e){ return null; }
-  }
-  function pnlLabel(){ var u = pnl.url || PANEL_DEFAULT, h = ''; try{ h = u ? new URL(u).host : ''; }catch(e){} mTxt('cPanelSub', h || 'Toque para configurar o endereço'); mTxt('cpTitle', h || 'Painel'); }
+  /* ===== PAINEL DO MOTORISTA: outro site incorporado (iframe), endereço fixo. Independente do som: o rádio não lê nem envia nada de áudio para ele. ===== */
+  var PANEL_URL = 'https://mrccastell25-commits.github.io/Motorista/';
+  var pnl = {frame: null};
   function pnlKill(){
     if(pnl.frame){ try{ pnl.frame.src = 'about:blank'; pnl.frame.remove(); }catch(e){} pnl.frame = null; }
-    var pe = $('carPanel'); if(pe){ pe.hidden = true; pe.classList.remove('bg'); }
-  }
-  function pnlAsk(){
-    var r = window.prompt('Endereço (https) do painel do motorista.\nDeixe vazio para remover.', pnl.url || PANEL_DEFAULT);
-    if(r === null) return false;
-    var n = pnlNorm(r); if(n === null){ note('Endereço inválido: use https://…'); return false; }
-    pnl.url = n; try{ if(n) localStorage.setItem('gaveta:painelurl', n); else localStorage.removeItem('gaveta:painelurl'); }catch(e){}
-    pnlKill(); pnlLabel(); return true;
+    var pe = $('carPanel'); if(pe){ pe.hidden = true; pe.classList.remove('bg', 'full'); }
   }
   function pnlShow(){
-    var u = pnl.url || PANEL_DEFAULT;
-    if(!u){ if(!pnlAsk()) return; u = pnl.url; if(!u) return; }
     if(!pnl.frame){
-      var f = document.createElement('iframe'); f.className = 'cp-frame'; f.title = 'Painel do motorista'; f.src = u;
+      var f = document.createElement('iframe'); f.className = 'cp-frame'; f.title = 'Painel do motorista'; f.src = PANEL_URL;
       f.setAttribute('allow', 'geolocation; screen-wake-lock; autoplay; fullscreen; accelerometer; gyroscope; magnetometer; vibrate');
-      $('carPanel').insertBefore(f, $('cpMini')); pnl.frame = f; $('cpOpen').href = u;
+      f.addEventListener('load', function(){ $('carPanel').classList.remove('full'); });          // painel recarregou: volta às barras normais
+      $('carPanel').insertBefore(f, $('cpMini')); pnl.frame = f; $('cpOpen').href = PANEL_URL;
     }
     var pe = $('carPanel'); pe.hidden = false; pe.classList.remove('bg');
   }
-  function pnlHide(){ $('carPanel').classList.add('bg'); }      // só some da tela: o site segue rodando por trás (os alertas dele continuam)
+  function pnlHide(){ var pe = $('carPanel'); pe.classList.add('bg'); pe.classList.remove('full'); }      // só some da tela: o site segue rodando por trás (os alertas dele continuam)
+  window.addEventListener('message', function(e){                 // o painel avisa quando entra/sai da tela cheia: o rádio esconde/mostra as suas barras
+    if(!pnl.frame || e.source !== pnl.frame.contentWindow) return;
+    var d = e.data; if(d && d.painel === 'fullscreen') $('carPanel').classList.toggle('full', !!d.on);
+  });
   function carInit(){
     if(car.ready) return; car.ready = true;
     document.querySelectorAll('#carMode [data-ic], #mbRadio [data-ic]').forEach(function(e){ e.innerHTML = IC[e.getAttribute('data-ic')] || ''; });
   }
-  function carOpen(){ if(!isPortrait() || mview !== 'radio') return; carInit(); car.on = true; car.sig = ''; car.key = null; car.pl = null; car.vol = -1; $('carMode').hidden = false; pnlLabel();
+  function carOpen(){ if(!isPortrait() || mview !== 'radio') return; carInit(); car.on = true; car.sig = ''; car.key = null; car.pl = null; car.vol = -1; $('carMode').hidden = false;
     mobRefresh(); }
   function carClose(){ car.on = false; carShufStop(); pnlKill(); $('carMode').hidden = true; }
   /* SORTEIO: toca uma rádio aleatória por 1 minuto e troca; desligado, a rádio atual segue tocando sem mudar */
@@ -4126,12 +4102,7 @@
   mTap('cpNext', function(){ if(!powered) return; carShufStop(); if(mode !== 'radio') setSource('radio'); else radioStep(1); });
   mTap('cpPlay', function(){ if(!powered) return; if(mode !== 'radio') setSource('radio'); else radioToggle(); });
   $('cpBack').addEventListener('click', function(){ playClick('ui'); pnlHide(); });
-  (function(){     // toque abre o painel; toque longo troca (ou remove) o endereço
-    var b = $('cPanelBtn'), t = 0;
-    b.addEventListener('click', function(){ if(pnl.lp){ pnl.lp = false; return; } playClick('ui'); pnlShow(); });
-    b.addEventListener('pointerdown', function(){ pnl.lp = false; clearTimeout(t); t = setTimeout(function(){ pnl.lp = true; if(pnlAsk() && pnl.url) pnlShow(); }, 700); });
-    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function(ev){ b.addEventListener(ev, function(){ clearTimeout(t); }); });
-  })();
+  $('cPanelBtn').addEventListener('click', function(){ playClick('ui'); pnlShow(); });
   $('cUp').addEventListener('click', function(){ carMoveSel(-1); });
   $('cDown').addEventListener('click', function(){ carMoveSel(1); });
   $('cVolR').addEventListener('input', function(e){ setVol(+e.target.value); mc.vol = -1; car.vol = -1; });
