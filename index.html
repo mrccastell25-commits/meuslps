@@ -554,6 +554,14 @@
   .cshuf svg{width:34px;height:34px;display:block}
   .cshuf small{font:800 10.5px/1 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:.08em}
   .cshuf em{font:700 14px/1 ui-monospace,monospace;font-style:normal;min-height:14px;color:#bfe6ff}
+  .cpow{flex:none;height:74px;display:grid;place-items:center;align-content:center;gap:4px;padding:0;border-radius:14px;border:1.5px solid rgba(255,100,80,.6);background:linear-gradient(#3a1612,#220c0a);color:#ff9c90;box-shadow:0 3px 8px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,180,170,.12);-webkit-tap-highlight-color:transparent}
+  .cpow svg{width:30px;height:30px;display:block}
+  .cpow small{font:800 9.5px/1 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:.06em}
+  .cpow:active{filter:brightness(1.25)}
+  .cpow.arm{border-color:#ff4a3a;background:linear-gradient(#7a1d14,#3d0f0a);color:#fff;animation:powp .6s ease-in-out infinite alternate}
+  .cpow.off{border-color:rgba(70,200,120,.75);background:linear-gradient(#123d26,#0a2416);color:#8fe8b4}
+  @keyframes powp{to{box-shadow:0 0 16px 3px rgba(255,74,58,.65)}}
+  .cpb:disabled,.cshuf:disabled,#cPanelBtn:disabled{opacity:.35}
   .cshuf.on{border-color:#38b6ff;color:#cfeaff;background:linear-gradient(#123556,#0a1e33);box-shadow:0 0 14px rgba(56,182,255,.55),inset 0 0 0 1px rgba(130,205,255,.35)}
   .cpad{flex:none}
   .cbtn{flex:none;width:100%;min-height:82px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px 12px;border-radius:14px;border:1.5px solid rgba(184,146,79,.55);background:linear-gradient(#3a2a1a,#231710);color:#f6e6c4;box-shadow:0 3px 8px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,225,170,.12);-webkit-tap-highlight-color:transparent}
@@ -1204,6 +1212,7 @@
       <div class="car-list" id="cList" role="listbox" aria-label="Rádios"></div>
       <div class="car-side">
         <button class="cshuf" id="cShuf" type="button" aria-pressed="false" aria-label="Sorteio: toca uma rádio aleatória e troca a cada 1 minuto"><span class="ic" data-ic="dice"></span><small>SORTEIO</small><em id="cShufT"></em></button>
+        <button class="cpow" id="cPow" type="button" aria-label="Desligar todo o sistema (toque duas vezes)"><span class="ic" data-ic="power"></span><small id="cPowT">DESLIGAR</small></button>
         <div class="car-arrows">
           <button id="cUp" type="button" aria-label="Subir a rádio selecionada na lista"><span class="ic" data-ic="up"></span></button>
           <button id="cDown" type="button" aria-label="Descer a rádio selecionada na lista"><span class="ic" data-ic="down"></span></button>
@@ -3617,6 +3626,7 @@
     radio: SVG('<rect x="2.5" y="8" width="19" height="12" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 8L17 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="14" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.5 12.5h5M5.5 15.5h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>')
   };
   IC.car = SVG('<path d="M3.5 15.5v-3l1.8-4.2A2 2 0 0 1 7.1 7h9.8a2 2 0 0 1 1.8 1.3l1.8 4.2v3H3.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M3.5 12.5h17" stroke="currentColor" stroke-width="1.5"/><circle cx="7.5" cy="16.5" r="1.7" fill="currentColor"/><circle cx="16.5" cy="16.5" r="1.7" fill="currentColor"/>');
+  IC.power = SVG('<path d="M12 3v8.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M7.2 6.6a8 8 0 1 0 9.6 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>');
   IC.pin = SVG('<path d="M12 21s-6.5-5.7-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5.3-6.5 11-6.5 11z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.3" fill="currentColor"/>');
   IC.chevr = SVG('<path d="M9 5.5l6.5 6.5L9 18.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>');
   IC.chevl = SVG('<path d="M15 5.5L8.5 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>');
@@ -3890,7 +3900,7 @@
   }
 
   /* ===== MODO CARRO (rádio): uma emissora por botão, largura total, setas ao lado ===== */
-  var car = {on: false, sig: '', key: null, pl: null, vol: -1, ready: false, shuf: false, shufT: 0, shufLeft: 60, shufErr: 0};
+  var car = {on: false, sig: '', key: null, pl: null, vol: -1, ready: false, shuf: false, shufT: 0, shufLeft: 60, shufErr: 0, powArm: false, powT: 0};
   /* ===== PAINEL DO MOTORISTA: outro site incorporado (iframe), endereço fixo. Independente do som: o rádio não lê nem envia nada de áudio para ele. ===== */
   var PANEL_URL = 'https://mrccastell25-commits.github.io/Motorista/';
   var pnl = {frame: null};
@@ -3918,7 +3928,13 @@
   }
   function carOpen(){ if(!isPortrait() || mview !== 'radio') return; carInit(); car.on = true; car.sig = ''; car.key = null; car.pl = null; car.vol = -1; $('carMode').hidden = false;
     mobRefresh(); }
-  function carClose(){ car.on = false; carShufStop(); pnlKill(); $('carMode').hidden = true; }
+  function carPowReset(){ car.powArm = false; clearTimeout(car.powT); }
+  function carPowerTap(){            // desliga TUDO (rádio, fita, disco, painel, sorteio); precisa de 2 toques para não desligar sem querer dirigindo
+    if(!powered){ setPower(true); mobRefresh(); return; }
+    if(!car.powArm){ car.powArm = true; clearTimeout(car.powT); car.powT = setTimeout(function(){ car.powArm = false; mobRefresh(); }, 3500); mobRefresh(); return; }
+    carPowReset(); carShufStop(); pnlKill(); setPower(false); mobRefresh();
+  }
+  function carClose(){ car.on = false; carPowReset(); carShufStop(); pnlKill(); $('carMode').hidden = true; }
   /* SORTEIO: toca uma rádio aleatória por 1 minuto e troca; desligado, a rádio atual segue tocando sem mudar */
   function carShufStop(){ car.shuf = false; if(car.shufT){ clearInterval(car.shufT); car.shufT = 0; } }
   function carShufPick(){
@@ -3951,7 +3967,7 @@
   }
   function carRefresh(rr, ron, msg){
     mTxt('cName', rr ? rr.name : (radio.loading ? 'Buscando rádios…' : 'Sem rádios'));
-    var stt = msg ? msg : !ron ? 'TOQUE PARA OUVIR' : radio.state === 'playing' ? 'AO VIVO' : radio.state === 'loading' ? 'SINTONIZANDO…' : radio.state === 'error' ? 'SEM SINAL' : 'PARADA';
+    var stt = !powered ? 'DESLIGADO' : msg ? msg : !ron ? 'TOQUE PARA OUVIR' : radio.state === 'playing' ? 'AO VIVO' : radio.state === 'loading' ? 'SINTONIZANDO…' : radio.state === 'error' ? 'SEM SINAL' : 'PARADA';
     mTxt('cStat', stt); $('cStat').className = (ron && (radio.state === 'playing' || radio.state === 'loading') && !msg) ? '' : (ron && radio.state === 'error') ? 'warn' : 'idle';
     var pl = !!(ron && (radio.state === 'playing' || radio.state === 'loading'));
     if(car.pl !== pl){ car.pl = pl; $('cPlay').querySelector('.ic').innerHTML = pl ? IC.pause : IC.play; $('cpPlay').querySelector('.ic').innerHTML = pl ? IC.pause : IC.play; mTxt('cPlayL', pl ? 'PAUSAR' : 'OUVIR'); }
@@ -3976,6 +3992,9 @@
       var first = car.key === null;
       car.key = key; carScrollSel(first ? 'auto' : 'smooth');
     }
+    var pw = !!powered;
+    $('cPow').classList.toggle('arm', pw && car.powArm); $('cPow').classList.toggle('off', !pw); mTxt('cPowT', !pw ? 'LIGAR' : car.powArm ? 'CONFIRMAR' : 'DESLIGAR');
+    $('cPanelBtn').disabled = !pw; $('cShuf').disabled = !pw;
     $('cShuf').classList.toggle('on', car.shuf); $('cShuf').setAttribute('aria-pressed', car.shuf ? 'true' : 'false');
     mTxt('cShufT', car.shuf ? Math.floor(car.shufLeft / 60) + ':' + ('0' + car.shufLeft % 60).slice(-2) : '');
     $('cUp').disabled = radio.idx <= 0; $('cDown').disabled = radio.idx < 0 || radio.idx >= n - 1;
@@ -4098,6 +4117,7 @@
     if(t.classList.contains('cbtn')){ if(!powered) return; carShufStop(); playClick('ui'); radio.idx = i; if(mode !== 'radio') setSource('radio'); else radioTune(i); mobRefresh(); return; }
     });
   $('cShuf').addEventListener('click', function(){ playClick('ui'); carShufToggle(); });
+  $('cPow').addEventListener('click', function(){ playClick('ui'); carPowerTap(); });
   mTap('cpPrev', function(){ if(!powered) return; carShufStop(); if(mode !== 'radio') setSource('radio'); else radioStep(-1); });
   mTap('cpNext', function(){ if(!powered) return; carShufStop(); if(mode !== 'radio') setSource('radio'); else radioStep(1); });
   mTap('cpPlay', function(){ if(!powered) return; if(mode !== 'radio') setSource('radio'); else radioToggle(); });
