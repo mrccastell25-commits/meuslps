@@ -1212,7 +1212,7 @@
       <div class="car-list" id="cList" role="listbox" aria-label="Rádios"></div>
       <div class="car-side">
         <button class="cshuf" id="cShuf" type="button" aria-pressed="false" aria-label="Sorteio: toca uma rádio aleatória e troca a cada 1 minuto"><span class="ic" data-ic="dice"></span><small>SORTEIO</small><em id="cShufT"></em></button>
-        <button class="cpow" id="cPow" type="button" aria-label="Desligar todo o sistema (toque duas vezes)"><span class="ic" data-ic="power"></span><small id="cPowT">DESLIGAR</small></button>
+        <button class="cpow" id="cPow" type="button" aria-label="Desligar todo o sistema"><span class="ic" data-ic="power"></span><small id="cPowT">DESLIGAR</small></button>
         <div class="car-arrows">
           <button id="cUp" type="button" aria-label="Subir a rádio selecionada na lista"><span class="ic" data-ic="up"></span></button>
           <button id="cDown" type="button" aria-label="Descer a rádio selecionada na lista"><span class="ic" data-ic="down"></span></button>
@@ -3900,7 +3900,7 @@
   }
 
   /* ===== MODO CARRO (rádio): uma emissora por botão, largura total, setas ao lado ===== */
-  var car = {on: false, sig: '', key: null, pl: null, vol: -1, ready: false, shuf: false, shufT: 0, shufLeft: 60, shufErr: 0, powArm: false, powT: 0};
+  var car = {on: false, sig: '', key: null, pl: null, vol: -1, ready: false, shuf: false, shufT: 0, shufLeft: 60, shufErr: 0};
   /* ===== PAINEL DO MOTORISTA: outro site incorporado (iframe), endereço fixo. Independente do som: o rádio não lê nem envia nada de áudio para ele. ===== */
   var PANEL_URL = 'https://mrccastell25-commits.github.io/Motorista/';
   var pnl = {frame: null};
@@ -3928,13 +3928,11 @@
   }
   function carOpen(){ if(!isPortrait() || mview !== 'radio') return; carInit(); car.on = true; car.sig = ''; car.key = null; car.pl = null; car.vol = -1; $('carMode').hidden = false;
     mobRefresh(); }
-  function carPowReset(){ car.powArm = false; clearTimeout(car.powT); }
-  function carPowerTap(){            // desliga TUDO (rádio, fita, disco, painel, sorteio); precisa de 2 toques para não desligar sem querer dirigindo
+  function carPowerTap(){            // um toque: desliga TUDO (rádio, fita, disco, painel, sorteio); desligado, o mesmo botão liga
     if(!powered){ setPower(true); mobRefresh(); return; }
-    if(!car.powArm){ car.powArm = true; clearTimeout(car.powT); car.powT = setTimeout(function(){ car.powArm = false; mobRefresh(); }, 3500); mobRefresh(); return; }
-    carPowReset(); carShufStop(); pnlKill(); setPower(false); mobRefresh();
+    carShufStop(); pnlKill(); setPower(false); mobRefresh();
   }
-  function carClose(){ car.on = false; carPowReset(); carShufStop(); pnlKill(); $('carMode').hidden = true; }
+  function carClose(){ car.on = false; carShufStop(); pnlKill(); $('carMode').hidden = true; }
   /* SORTEIO: toca uma rádio aleatória por 1 minuto e troca; desligado, a rádio atual segue tocando sem mudar */
   function carShufStop(){ car.shuf = false; if(car.shufT){ clearInterval(car.shufT); car.shufT = 0; } }
   function carShufPick(){
@@ -3993,7 +3991,7 @@
       car.key = key; carScrollSel(first ? 'auto' : 'smooth');
     }
     var pw = !!powered;
-    $('cPow').classList.toggle('arm', pw && car.powArm); $('cPow').classList.toggle('off', !pw); mTxt('cPowT', !pw ? 'LIGAR' : car.powArm ? 'CONFIRMAR' : 'DESLIGAR');
+    $('cPow').classList.toggle('off', !pw); mTxt('cPowT', pw ? 'DESLIGAR' : 'LIGAR');
     $('cPanelBtn').disabled = !pw; $('cShuf').disabled = !pw;
     $('cShuf').classList.toggle('on', car.shuf); $('cShuf').setAttribute('aria-pressed', car.shuf ? 'true' : 'false');
     mTxt('cShufT', car.shuf ? Math.floor(car.shufLeft / 60) + ':' + ('0' + car.shufLeft % 60).slice(-2) : '');
