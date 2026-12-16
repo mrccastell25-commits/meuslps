@@ -1212,7 +1212,7 @@
       <div class="car-list" id="cList" role="listbox" aria-label="Rádios"></div>
       <div class="car-side">
         <button class="cshuf" id="cShuf" type="button" aria-pressed="false" aria-label="Sorteio: toca uma rádio aleatória e troca a cada 1 minuto"><span class="ic" data-ic="dice"></span><small>SORTEIO</small><em id="cShufT"></em></button>
-        <button class="cpow" id="cPow" type="button" aria-label="Desligar todo o sistema"><span class="ic" data-ic="power"></span><small id="cPowT">DESLIGAR</small></button>
+        <button class="cpow" id="cPow" type="button" aria-label="Desligar o rádio (o painel do motorista continua)"><span class="ic" data-ic="power"></span><small id="cPowT">DESLIGAR</small></button>
         <div class="car-arrows">
           <button id="cUp" type="button" aria-label="Subir a rádio selecionada na lista"><span class="ic" data-ic="up"></span></button>
           <button id="cDown" type="button" aria-label="Descer a rádio selecionada na lista"><span class="ic" data-ic="down"></span></button>
@@ -3928,9 +3928,9 @@
   }
   function carOpen(){ if(!isPortrait() || mview !== 'radio') return; carInit(); car.on = true; car.sig = ''; car.key = null; car.pl = null; car.vol = -1; $('carMode').hidden = false;
     mobRefresh(); }
-  function carPowerTap(){            // um toque: desliga TUDO (rádio, fita, disco, painel, sorteio); desligado, o mesmo botão liga
+  function carPowerTap(){            // um toque: desliga o RÁDIO (rádio, fita, disco, sorteio); desligado, o mesmo botão liga. O painel do motorista é independente e não é afetado.
     if(!powered){ setPower(true); mobRefresh(); return; }
-    carShufStop(); pnlKill(); setPower(false); mobRefresh();
+    carShufStop(); setPower(false); mobRefresh();
   }
   function carClose(){ car.on = false; carShufStop(); pnlKill(); $('carMode').hidden = true; }
   /* SORTEIO: toca uma rádio aleatória por 1 minuto e troca; desligado, a rádio atual segue tocando sem mudar */
@@ -3992,7 +3992,7 @@
     }
     var pw = !!powered;
     $('cPow').classList.toggle('off', !pw); mTxt('cPowT', pw ? 'DESLIGAR' : 'LIGAR');
-    $('cPanelBtn').disabled = !pw; $('cShuf').disabled = !pw;
+    $('cShuf').disabled = !pw;
     $('cShuf').classList.toggle('on', car.shuf); $('cShuf').setAttribute('aria-pressed', car.shuf ? 'true' : 'false');
     mTxt('cShufT', car.shuf ? Math.floor(car.shufLeft / 60) + ':' + ('0' + car.shufLeft % 60).slice(-2) : '');
     $('cUp').disabled = radio.idx <= 0; $('cDown').disabled = radio.idx < 0 || radio.idx >= n - 1;
